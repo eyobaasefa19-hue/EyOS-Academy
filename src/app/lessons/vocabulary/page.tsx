@@ -49,10 +49,23 @@ export default function VocabularyLesson() {
         router.push("/login");
         return;
       }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "ሽልማቱን መመዝገብ አልተቻለም፤ እባክዎ እንደገና ይሞክሩ።");
+        return;
+      }
+      if (data.awarded) {
+        alert("ጎበዝ! XP ተጨምሯል ✅");
+      } else if (data.reason === "daily_cap") {
+        alert("ለዛሬ የXP ገደብ ላይ ደርሰዋል። ነገ ተጨማሪ XP ያገኛሉ።");
+      } else {
+        alert("ይህ ትምህርት ዛሬ ቀድሞ ተመዝግቧል።");
+      }
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
       console.error("Error claiming XP:", error);
+      alert("ግንኙነት ችግር አጋጥሟል፤ እባክዎ እንደገና ይሞክሩ።");
     } finally {
       setIsClaiming(false);
     }
@@ -172,7 +185,7 @@ export default function VocabularyLesson() {
                 : "bg-gradient-to-r from-purple-600 to-indigo-600 hover:scale-105 hover:shadow-purple-500/25 text-white"
             }`}
           >
-            {isClaiming ? "XP እየመዘገበ ነው ⏳..." : "🎉 ትምህርቱን ጨርሻለሁ (+50 XP)"}
+            {isClaiming ? "XP እየመዘገበ ነው ⏳..." : "🎉 ትምህርቱን ጨርሻለሁ (+20 XP)"}
           </button>
         </div>
 
