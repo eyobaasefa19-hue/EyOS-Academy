@@ -41,17 +41,14 @@ export default function AdvancedLessonDashboard() {
   useEffect(() => {
     async function loadUserData() {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          setAuthUser(user);
+        // ማንነት በ server ይረጋገጣል — client session ላይ አይመረኮዝም
+        const res = await fetch('/api/user/profile', { method: 'GET' });
+        if (res.ok) {
+          const data = await res.json();
+          setAuthUser({ email: data.user?.email });
           setIsUserLoggedIn(true);
-          
-          const res = await fetch('/api/user/profile', { method: 'GET' });
-          if (res.ok) {
-            const data = await res.json();
-            setUserXp(data.user?.xpPoints || 0);
-            setStreak(data.user?.streak || 0);
-          }
+          setUserXp(data.user?.xpPoints || 0);
+          setStreak(data.user?.streak || 0);
         }
       } catch (error) {
         console.error("User data loading error:", error);
@@ -166,8 +163,6 @@ export default function AdvancedLessonDashboard() {
     setMatchScore(calculatedPercent);
 
     if (calculatedPercent >= 60) {
-      const newXp = userXp + 15;
-      setUserXp(newXp);
       triggerHaptic(100);
     }
   };
@@ -176,7 +171,6 @@ export default function AdvancedLessonDashboard() {
     triggerHaptic(60); 
     if (selectedQuizOption === questions[currentQuestionIndex].correctAnswer) {
       setScore((prev) => prev + 1);
-      setUserXp((prev) => prev + 10);
     }
     setQuizSubmitted(true);
   };
@@ -191,8 +185,6 @@ export default function AdvancedLessonDashboard() {
     } else {
       setQuizFinished(true);
       
-      const finalXpToSave = userXp + currentLesson.xpReward;
-      setUserXp(finalXpToSave);
       
       if (!completedLessons.includes(currentLesson.id)) {
         setCompletedLessons((prev) => [...prev, currentLesson.id]);
@@ -226,41 +218,7 @@ export default function AdvancedLessonDashboard() {
     <div className="min-h-screen bg-[#0b101d] text-slate-100 flex flex-col font-sans select-none">
       
       {/* HEADER */}
-      <div className="sticky top-0 z-50 bg-[#121b2e]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between shadow-md">
-        <div className="flex items-center gap-2">
-          <span className="text-xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">EyOS</span>
-          <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">
-            {currentLesson.cefrLevel} Level
-          </span>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          {/* 🆕 አማርኛ ትርጉም ማሳያ toggle button */}
-          <button 
-            onClick={() => setShowAmharic(!showAmharic)}
-            className="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700"
-          >
-            {showAmharic ? "👁️ አማርኛ" : "🙈 አማርኛ"}
-          </button>
 
-          <div className="flex items-center gap-1 text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20 text-[11px] font-bold">
-            🔥 <span>{streak}d</span>
-          </div>
-          <div className="flex items-center gap-1 text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded-lg border border-cyan-400/20 text-[11px] font-bold">
-            ⚡ <span>{userXp}</span>
-          </div>
-
-          {isUserLoggedIn ? (
-            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-xs font-black text-white border border-purple-400/30 shadow-inner ml-1">
-              {authUser?.email?.charAt(0).toUpperCase() || 'E'}
-            </div>
-          ) : (
-            <button className="text-xs bg-purple-600 px-3 py-1.5 font-bold rounded-xl text-white">
-              Get Started 🚀
-            </button>
-          )}
-        </div>
-      </div>
 
       {/* 🆕 የኮርስ እድገት ባር (Progress Bar) */}
       <div className="w-full bg-slate-900/80 h-1.5 overflow-hidden">
@@ -646,18 +604,7 @@ export default function AdvancedLessonDashboard() {
       </main>
 
       {/* BOTTOM NAVIGATION */}
-      <nav className="fixed bottom-0 z-50 w-full bg-[#0b101d]/95 backdrop-blur-xl border-t border-slate-800/80 pb-safe">
-        <div className="flex justify-evenly items-center p-3 max-w-md mx-auto">
-          <Link href="/dashboard" className="flex flex-col items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
-            <span className="text-lg">🏠</span>
-            <span className="text-[9px] font-black tracking-widest uppercase">Home</span>
-          </Link>
-          <button className="flex flex-col items-center gap-1 opacity-100 text-purple-400">
-            <span className="text-lg">📖</span>
-            <span className="text-[9px] font-black tracking-widest uppercase">Learn</span>
-          </button>
-        </div>
-      </nav>
+
 
     </div>
   );
