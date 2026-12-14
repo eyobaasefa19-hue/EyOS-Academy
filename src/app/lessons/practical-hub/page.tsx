@@ -102,10 +102,17 @@ export default function PracticalHubLesson() {
 
   const handleCompleteLesson = async () => {
     setIsClaiming(true);
-
     try {
-      // XP ለዚህ ትምህርት በ server በኩል ገና አልተዘጋጀም (Phase 2)። ቀጥታ DB ጽሑፍ ተዘግቷል።
-
+      // ሽልማቱ በ server ብቻ ይሰጣል (በቀን አንዴ፣ በdaily cap)
+      const res = await fetch("/api/practice/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ activity: "PRACTICAL_HUB" }),
+      });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
