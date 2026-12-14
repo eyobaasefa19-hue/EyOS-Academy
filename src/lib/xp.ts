@@ -8,6 +8,7 @@ import { prisma } from './prisma';
 export const XP_RULES = {
   LESSON_COMPLETE: { xp: 15, coins: 5, dailyXpCap: null as number | null },
   AI_CHAT: { xp: 5, coins: 0, dailyXpCap: 50 as number | null },
+  PRACTICE: { xp: 20, coins: 5, dailyXpCap: 60 as number | null },
 } as const;
 
 export type XpSource = keyof typeof XP_RULES;
