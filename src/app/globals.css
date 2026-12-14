@@ -3,11 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --background: #090d16;
-  --foreground: #f8fafc;
+  --background: #050b14;
+  --foreground: #e2e8f0;
+  color-scheme: dark;
+}
+
+html {
+  font-family: var(--font-inter), var(--font-ethiopic), system-ui, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
 }
