@@ -199,7 +199,6 @@ export default function AdvancedLessonDashboard() {
       }
       
       // XP ለዚህ ትምህርት በ server በኩል ገና አልተዘጋጀም (Phase 2)። ቀጥታ DB ጽሑፍ ተዘግቷል።
-      }
     }
   };
 
