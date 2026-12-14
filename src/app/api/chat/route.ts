@@ -1,76 +1,77 @@
-import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { randomUUID } from 'crypto';
+import { NextRequest, NextResponse } from 'next/server';
+import { requireUser, authErrorResponse } from '../../../lib/auth';
+import { rateLimit } from '../../../lib/rate-limit';
+import { getAiResponse, AiConfigError } from '../../../lib/gemini';
+import { awardXp } from '../../../lib/xp';
 
-// ተማሪዎች ሲፅፉ ስህተታቸውን 100% በ 3 ደረጃ አርሞ የሚያስተምር መመሪያ
-const SYSTEM_INSTRUCTION = `
-You are EyOS Assistant, an expert AI English Tutor for Amharic speakers on EyOS Academy.
-Your goal is to help students speak fluent English by correcting their grammar in real-time.
+export const runtime = 'nodejs';
 
-CRITICAL REQUIREMENT: You MUST ALWAYS respond using EXACTLY this 3-part layout for EVERY SINGLE MESSAGE. NEVER skip or combine any section.
-
-❌ **Incorrect:** [User's original phrase with error]
-✅ **Correction:** [Corrected sentence with **bold** edits]
-
-💬 **Response:**
-[Your friendly conversation reply in English]. [Always end with ONE engaging question here]?
-
-💡 **የአማርኛ ማብራሪያ:**
-[Brief 1-line explanation of the grammar rule in Amharic].
-
-RULES WHEN THERE ARE NO ERRORS:
-If the user's input has ZERO grammar or spelling mistakes, replace the first section with:
-" Perfect sentence! Keep it up."
-Then continue with the 💬 **Response** and 💡 **የአማርኛ ማብራሪያ** (encouraging them in Amharic).
-`;
+const MAX_MESSAGE_LENGTH = 1000;
+const MIN_LENGTH_FOR_XP = 10; // "a", "hi" በመላክ XP እንዳይታረስ
 
 export async function POST(req: NextRequest) {
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "API Key is missing in environment variables." },
-      { status: 500 }
-    );
-  }
-
+  // 1. Authentication
+  let profile;
   try {
-    let body;
-    try {
-      body = await req.json();
-    } catch {
-      return NextResponse.json(
-        { error: "Invalid JSON format in request body." },
-        { status: 400 }
-      );
-    }
+    profile = await requireUser();
+  } catch (e) {
+    return authErrorResponse(e);
+  }
 
-    const userMessage = body.message || body.text || body.prompt;
-
-    if (!userMessage || typeof userMessage !== "string" || !userMessage.trim()) {
-      return NextResponse.json(
-        { error: "No valid message, text, or prompt provided." },
-        { status: 400 }
-      );
-    }
-
-    const ai = new GoogleGenerativeAI(apiKey);
-    const model = ai.getGenerativeModel({ model: "gemini-2.5-flash" });
-
-    // መመሪያው እና የተማሪው መልእክት ተቀላቅለው ስለሚላኩ Gemini 100% አክብሮ ይመልሳል
-    const fullPrompt = `${SYSTEM_INSTRUCTION}\n\nStudent Message: "${userMessage.trim()}"\n\nNow provide your response strictly following the 3-part format above:`;
-
-    const response = await model.generateContent(fullPrompt);
-    const reply = response.response.text();
-
-    return NextResponse.json({ reply });
-  } catch (error: any) {
-    console.error("Gemini API Route Error:", error);
+  // 2. Rate limit: በደቂቃ 10 መልእክት
+  const rl = rateLimit(`chat:${profile.id}`, 10, 60_000);
+  if (!rl.ok) {
     return NextResponse.json(
-      { 
-        error: "Failed to communicate with AI Tutor", 
-        details: error?.message || "Internal Server Error" 
-      },
-      { status: 500 }
+      { error: 'ብዙ መልእክት በፍጥነት ልከዋል፤ እባክዎ ትንሽ ቆይተው ይሞክሩ።' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
     );
   }
+
+  // 3. Input validation
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON format in request body.' }, { status: 400 });
+  }
+
+  const raw = (body as { message?: unknown })?.message;
+  const message = typeof raw === 'string' ? raw.trim() : '';
+  if (!message) {
+    return NextResponse.json({ error: 'No valid message provided.' }, { status: 400 });
+  }
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return NextResponse.json(
+      { error: `መልእክቱ ከ ${MAX_MESSAGE_LENGTH} ፊደላት መብለጥ የለበትም።` },
+      { status: 400 }
+    );
+  }
+
+  // 4. AI reply (የውስጥ ስህተት ዝርዝር ለ client አይመለስም)
+  let reply: string;
+  try {
+    reply = await getAiResponse(message);
+  } catch (e) {
+    console.error('Gemini API Route Error:', e);
+    if (e instanceof AiConfigError) {
+      return NextResponse.json({ error: 'AI Tutor ለጊዜው አይገኝም።' }, { status: 503 });
+    }
+    return NextResponse.json(
+      { error: 'ከ AI Tutor ጋር መገናኘት አልተቻለም፤ እባክዎ እንደገና ይሞክሩ።' },
+      { status: 502 }
+    );
+  }
+
+  // 5. XP — በ server ብቻ፣ በdaily cap
+  let xp = null;
+  if (message.length >= MIN_LENGTH_FOR_XP) {
+    try {
+      xp = await awardXp(profile.id, 'AI_CHAT', randomUUID());
+    } catch (e) {
+      console.error('Chat XP award failed:', e);
+    }
+  }
+
+  return NextResponse.json({ reply, xp });
 }

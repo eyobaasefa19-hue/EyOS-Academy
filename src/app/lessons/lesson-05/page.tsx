@@ -95,20 +95,7 @@ export default function SpeakingPractice() {
   const handleCompleteLesson = async () => {
     setIsClaiming(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const { data: profile } = await supabase
-          .from('UserProfile')
-          .select('xpPoints')
-          .eq('id', user.id)
-          .single();
-
-        const currentXP = profile?.xpPoints || 0;
-        await supabase
-          .from('UserProfile')
-          .update({ xpPoints: currentXP + 100 })
-          .eq('id', user.id);
-      }
+      // XP ለዚህ ትምህርት በ server በኩል ገና አልተዘጋጀም (Phase 2)። ቀጥታ DB ጽሑፍ ተዘግቷል።
       router.push("/dashboard");
       router.refresh();
     } catch (error) {

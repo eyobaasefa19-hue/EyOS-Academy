@@ -25,6 +25,7 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -65,6 +66,28 @@ export default function Navbar() {
       isMounted = false;
     };
   }, []);
+
+  // Admin link ለ Admin ብቻ (እውነተኛው ጥበቃ በ server ነው፤ ይህ UI ብቻ ነው)
+  useEffect(() => {
+    if (!user) {
+      setIsAdmin(false);
+      return;
+    }
+    let cancelled = false;
+    fetch('/api/user/profile')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled) setIsAdmin(data?.user?.role === 'ADMIN');
+      })
+      .catch(() => {
+        if (!cancelled) setIsAdmin(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  const visibleLinks = NAV_LINKS.filter((link) => link.path !== '/admin' || isAdmin);
 
   const handleSignOut = async () => {
     if (supabase) {
@@ -111,7 +134,7 @@ export default function Navbar() {
           {/* Desktop Navigation Links */}
           {user && (
             <div className="hidden md:flex items-center space-x-1.5 bg-slate-900/80 border border-white/10 p-1.5 rounded-2xl">
-              {NAV_LINKS.map((link) => {
+              {visibleLinks.map((link) => {
                 const Icon = link.icon;
                 const active = isActive(link.path);
                 return (
@@ -173,7 +196,7 @@ export default function Navbar() {
         {/* Mobile Dropdown Menu (Top) */}
         {user && isMobileMenuOpen && (
           <div className="md:hidden mt-3 border-t border-white/10 pt-3 pb-2 space-y-1 bg-[#090d16] rounded-b-2xl animate-in slide-in-from-top-2">
-            {NAV_LINKS.map((link) => {
+            {visibleLinks.map((link) => {
               const Icon = link.icon;
               const active = isActive(link.path);
               return (
@@ -203,7 +226,7 @@ export default function Navbar() {
       {user && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#050b14]/95 backdrop-blur-2xl border-t border-white/10 px-4 py-2">
           <div className="flex items-center justify-around max-w-md mx-auto">
-            {NAV_LINKS.map((link) => {
+            {visibleLinks.map((link) => {
               const Icon = link.icon;
               const active = isActive(link.path);
               return (

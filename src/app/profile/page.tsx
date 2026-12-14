@@ -68,22 +68,13 @@ export default function ProfilePage() {
       setLoading(true);
       setError(null);
 
-      const { data: { session } } = await supabase.auth.getSession();
-      let emailToFetch = session?.user?.email;
+      // ማንነት በ server ከ session cookie ይወሰናል (email ከ client አይላክም)
+      const res = await fetch("/api/user/profile", { method: "GET" });
 
-      if (!emailToFetch && typeof window !== "undefined") {
-        emailToFetch = localStorage.getItem("userEmail") || undefined;
-      }
-
-      if (!emailToFetch) {
+      if (res.status === 401) {
         router.push("/login");
         return;
       }
-
-      const res = await fetch(`/api/user/profile?email=${encodeURIComponent(emailToFetch)}`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "መረጃውን መጫን አልተቻለም");
@@ -99,9 +90,6 @@ export default function ProfilePage() {
         setEditEmail(userProfile.email || "");
         setEditBio(userProfile.bio || "");
         setEditAvatarUrl(userProfile.avatarUrl || "");
-        if (typeof window !== "undefined") {
-          localStorage.setItem("userEmail", userProfile.email);
-        }
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "ያልታወቀ ስህተት ተፈጥሯል");
@@ -172,9 +160,7 @@ export default function ProfilePage() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          currentEmail: profile.email,
           fullName: editFullName,
-          newEmail: editEmail,
           bio: editBio,
           avatarUrl: editAvatarUrl,
         }),
@@ -182,10 +168,6 @@ export default function ProfilePage() {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "ማስተካከል አልተቻለም");
-
-      if (typeof window !== "undefined" && editEmail) {
-        localStorage.setItem("userEmail", editEmail);
-      }
 
       setIsEditOpen(false);
       showToast("ፕሮፋይልዎ በስኬት ተስተካክሏል!", "success");
@@ -567,7 +549,9 @@ export default function ProfilePage() {
                 <input
                   type="email"
                   value={editEmail}
-                  onChange={(e) => setEditEmail(e.target.value)}
+                  readOnly
+                  aria-readonly="true"
+                  title="ኢሜይል መቀየር በቅርቡ በ Supabase Auth በኩል ይታከላል"
                   className="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
                   required
                 />

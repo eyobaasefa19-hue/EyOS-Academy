@@ -59,6 +59,11 @@ export default function AIChatLesson() {
 
       const data = await response.json();
 
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+
       if (!response.ok) {
         throw new Error(data.error || "Failed to fetch");
       }
@@ -70,17 +75,10 @@ export default function AIChatLesson() {
       };
       setMessages((prev) => [...prev, aiMessage]);
 
-      if (user) {
-        const xpResponse = await fetch('/api/update-xp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: user.id }),
-        });
-
-        if (xpResponse.ok) {
-          setShowXpAlert(true);
-          setTimeout(() => setShowXpAlert(false), 3000);
-        }
+      // XP የሚሰጠው በ server ነው (daily cap ጋር) — ሲሰጥ ብቻ ማሳወቂያ ይታያል
+      if (data.xp?.awarded) {
+        setShowXpAlert(true);
+        setTimeout(() => setShowXpAlert(false), 3000);
       }
 
     } catch (error) {
@@ -100,7 +98,7 @@ export default function AIChatLesson() {
       
       {showXpAlert && (
         <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[100] bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-bold px-6 py-2.5 rounded-full animate-bounce shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center gap-2 border border-amber-400/50">
-          <span>+10 XP አግኝተዋል!</span>
+          <span>+5 XP አግኝተዋል!</span>
           <span className="text-lg">🎉</span>
         </div>
       )}

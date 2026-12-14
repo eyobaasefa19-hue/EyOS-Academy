@@ -104,26 +104,7 @@ export default function PracticalHubLesson() {
     setIsClaiming(true);
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (user) {
-        const { data: profile, error: fetchError } = await supabase
-          .from('UserProfile')
-          .select('xpPoints')
-          .eq('id', user.id)
-          .single();
-
-        if (fetchError) throw fetchError;
-
-        const currentXP = profile?.xpPoints || 0;
-
-        const { error: updateError } = await supabase
-          .from('UserProfile')
-          .update({ xpPoints: currentXP + 50 })
-          .eq('id', user.id);
-
-        if (updateError) throw updateError;
-      }
+      // XP ለዚህ ትምህርት በ server በኩል ገና አልተዘጋጀም (Phase 2)። ቀጥታ DB ጽሑፍ ተዘግቷል።
 
       router.push("/dashboard");
       router.refresh();
