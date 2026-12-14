@@ -1,221 +1,166 @@
-import { NextResponse } from "next/server";
-import { prisma } from "../../../../lib/prisma";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
+import { prisma } from '../../../../lib/prisma';
+import { requireUser, authErrorResponse } from '../../../../lib/auth';
+import { levelFromXp } from '../../../../lib/xp';
 
-// የ Supabase Server Client ለማዘጋጀት
-async function getAuthenticatedUserEmail(req: Request) {
-  const cookieStore = cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        // እዚህ ጋር Type (TypeScript interface) ጨምረናል
-        setAll(cookiesToSet: { name: string; value: string; options?: any }[]) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          } catch {
-            // The `setAll` method was called from a Server Component.
-          }
-        },
-      },
-    }
-  );
+const profileInclude = {
+  enrollments: {
+    include: { course: { include: { lessons: { select: { id: true } } } } },
+  },
+  progress: true,
+} satisfies Prisma.UserProfileInclude;
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+type FullProfile = Prisma.UserProfileGetPayload<{ include: typeof profileInclude }>;
 
-  if (error || !user || !user.email) {
-    return null;
-  }
-
-  return user.email;
+async function loadFullProfile(id: string): Promise<FullProfile> {
+  return prisma.userProfile.findUniqueOrThrow({ where: { id }, include: profileInclude });
 }
 
-// የተማሪ መረጃ ማምጫ ወይም አዲስ መፍጠሪያ Utility
-async function fetchOrCreateUser(email: string) {
-  let user = await prisma.userProfile.findUnique({
-    where: { email },
-    include: {
-      enrollments: {
-        include: {
-          course: {
-            include: { lessons: { select: { id: true } } },
-          },
-        },
-      },
-      progress: true,
-    },
-  });
-
-  if (!user) {
-    const defaultName = email.split("@")[0];
-    user = await prisma.userProfile.create({
-      data: {
-        email,
-        username: defaultName,
-        fullName: defaultName,
-        xpPoints: 100,
-        coins: 100,
-        streak: 1,
-        currentLevel: 1,
-      },
-      include: {
-        enrollments: {
-          include: {
-            course: {
-              include: { lessons: { select: { id: true } } },
-            },
-          },
-        },
-        progress: true,
-      },
-    });
-  }
-
-  return user;
-}
-
-function buildUserResponse(user: any) {
-  const completedProgress = user.progress ? user.progress.filter((p: any) => p.isCompleted) : [];
-  const totalCompletedLessons = completedProgress.length;
-  const totalEnrolledCourses = user.enrollments ? user.enrollments.length : 0;
+function buildUserResponse(user: FullProfile) {
+  const completedIds = new Set(user.progress.filter((p) => p.isCompleted).map((p) => p.lessonId));
 
   const currentXP = user.xpPoints ?? 0;
-  const currentLevel = Math.floor(currentXP / 1000) + 1;
-  const xpInCurrentLevel = currentXP % 1000;
-  const levelProgressPercent = Math.min(100, Math.round((xpInCurrentLevel / 1000) * 100));
+  const currentLevel = levelFromXp(currentXP); // ሁልጊዜ ከ XP የሚሰላ (stored level አይታመንም)
+  const levelProgressPercent = Math.min(100, Math.round(((currentXP % 1000) / 1000) * 100));
 
-  const enrolledCourses = (user.enrollments || []).map((enrollment: any) => {
+  const enrolledCourses = user.enrollments.map((enrollment) => {
     const course = enrollment.course;
-    const totalLessons = course.lessons ? course.lessons.length : 0;
-    const completedLessons = user.progress
-      ? user.progress.filter((p: any) => course.lessons.some((l: any) => l.id === p.lessonId && p.isCompleted)).length
-      : 0;
-
-    const progressPercentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-
+    const totalLessons = course.lessons.length;
+    const completedLessons = course.lessons.filter((l) => completedIds.has(l.id)).length;
     return {
       id: course.id,
       title: course.title,
-      description: course.description || "",
+      description: course.description || '',
       thumbnail: course.thumbnail || null,
       totalLessons,
       completedLessons,
-      progressPercentage,
+      progressPercentage: totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0,
     };
   });
+
+  const base = {
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName || user.username,
+    avatarUrl: user.avatarUrl || null,
+    bio: user.bio || null,
+    role: user.role,
+    xpPoints: currentXP,
+    coins: user.coins ?? 0,
+    streakDays: user.streak ?? 0,
+    currentLevel,
+    levelProgressPercent,
+  };
 
   return NextResponse.json({
     success: true,
     user: {
-      id: user.id,
-      username: user.username || user.fullName || user.email.split("@")[0],
-      email: user.email,
-      fullName: user.fullName || user.username,
-      avatarUrl: user.avatarUrl || null,
-      bio: user.bio || null,
-      xpPoints: currentXP,
-      coins: user.coins ?? 100,
+      ...base,
+      username: user.username || user.fullName || user.email.split('@')[0],
       streak: user.streak ?? 0,
-      streakDays: user.streak ?? 0,
-      currentLevel: user.currentLevel || currentLevel,
-      levelProgressPercent,
+      dailyGoalPercent: user.dailyGoalPercent ?? 0,
     },
-    profile: {
-      id: user.id,
-      email: user.email,
-      fullName: user.fullName || user.username,
-      avatarUrl: user.avatarUrl || null,
-      bio: user.bio || null,
-      xpPoints: currentXP,
-      coins: user.coins ?? 100,
-      streakDays: user.streak ?? 0,
-      currentLevel: user.currentLevel || currentLevel,
-      levelProgressPercent,
-    },
+    profile: base,
     stats: {
-      totalCompletedLessons,
-      totalEnrolledCourses,
+      totalCompletedLessons: completedIds.size,
+      totalEnrolledCourses: user.enrollments.length,
     },
     enrolledCourses,
   });
 }
 
-// GET API
-export async function GET(req: Request) {
+async function handleRead() {
   try {
-    const authenticatedEmail = await getAuthenticatedUserEmail(req);
-
-    if (!authenticatedEmail) {
-      return NextResponse.json({ error: "እባክዎ መጀመሪያ ይግቡ (Unauthorized)" }, { status: 401 });
+    const profile = await requireUser();
+    return buildUserResponse(await loadFullProfile(profile.id));
+  } catch (e) {
+    try {
+      return authErrorResponse(e);
+    } catch {
+      console.error('Profile read error:', e);
+      return NextResponse.json({ error: 'የተማሪ መረጃ ማግኘት አልተቻለም' }, { status: 500 });
     }
-
-    const user = await fetchOrCreateUser(authenticatedEmail);
-    return buildUserResponse(user);
-  } catch (error) {
-    console.error("Profile GET Error:", error);
-    return NextResponse.json({ error: "የተማሪ መረጃ ማግኘት አልተቻለም" }, { status: 500 });
   }
 }
 
-// POST API
-export async function POST(req: Request) {
+// ማንነት ሁል ጊዜ ከ session ነው — ከ query/body የሚመጣ email ችላ ይባላል።
+export async function GET() {
+  return handleRead();
+}
+
+// ለድሮ ደንበኞች (dashboard) ተኳሃኝነት — body ችላ ይባላል
+export async function POST() {
+  return handleRead();
+}
+
+const MAX_NAME = 80;
+const MAX_BIO = 300;
+const MAX_AVATAR_URL = 2048;
+const MAX_AVATAR_DATA = 200_000; // ~150KB ምስል (client አስቀድሞ ይጨመቃል)
+const DATA_IMAGE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+function validateAvatar(v: unknown): { ok: true; value: string | null } | { ok: false } {
+  if (v === null || v === '') return { ok: true, value: null };
+  if (typeof v !== 'string') return { ok: false };
+  if (v.startsWith('data:')) {
+    return v.length <= MAX_AVATAR_DATA && DATA_IMAGE.test(v) ? { ok: true, value: v } : { ok: false };
+  }
+  if (v.length > MAX_AVATAR_URL) return { ok: false };
   try {
-    const authenticatedEmail = await getAuthenticatedUserEmail(req);
-
-    if (!authenticatedEmail) {
-      return NextResponse.json({ error: "እባክዎ መጀመሪያ ይግቡ (Unauthorized)" }, { status: 401 });
-    }
-
-    const user = await fetchOrCreateUser(authenticatedEmail);
-    return buildUserResponse(user);
-  } catch (error) {
-    console.error("Profile POST Error:", error);
-    return NextResponse.json({ error: "የተማሪ መረጃ ማግኘት አልተቻለም" }, { status: 500 });
+    return new URL(v).protocol === 'https:' ? { ok: true, value: v } : { ok: false };
+  } catch {
+    return { ok: false };
   }
 }
 
-// PUT API (የፕሮፋይል ማስተካከያ)
+// PUT — ፕሮፋይል ማስተካከያ (fullName, bio, avatarUrl ብቻ)
+// Email መቀየር በ Supabase Auth (supabase.auth.updateUser) ነው እንጂ እዚህ አይደለም።
 export async function PUT(req: Request) {
+  let profile;
   try {
-    const authenticatedEmail = await getAuthenticatedUserEmail(req);
+    profile = await requireUser();
+  } catch (e) {
+    return authErrorResponse(e);
+  }
 
-    if (!authenticatedEmail) {
-      return NextResponse.json({ error: "እባክዎ መጀመሪያ ይግቡ (Unauthorized)" }, { status: 401 });
+  try {
+    const body = (await req.json()) as Record<string, unknown>;
+    const data: Prisma.UserProfileUpdateInput = {};
+
+    if (body.fullName !== undefined) {
+      const name = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+      if (!name || name.length > MAX_NAME) {
+        return NextResponse.json({ error: `ስም ከ 1 እስከ ${MAX_NAME} ፊደላት መሆን አለበት` }, { status: 400 });
+      }
+      data.fullName = name;
+      data.username = name;
     }
 
-    const body = await req.json();
-    const { fullName, bio, avatarUrl } = body;
-
-    const updatePayload: Record<string, any> = {};
-    if (fullName !== undefined) {
-      updatePayload.fullName = fullName;
-      updatePayload.username = fullName;
+    if (body.bio !== undefined) {
+      if (body.bio !== null && (typeof body.bio !== 'string' || body.bio.length > MAX_BIO)) {
+        return NextResponse.json({ error: `Bio ከ ${MAX_BIO} ፊደላት መብለጥ የለበትም` }, { status: 400 });
+      }
+      data.bio = body.bio === null ? null : (body.bio as string).trim();
     }
-    if (bio !== undefined) updatePayload.bio = bio;
-    if (avatarUrl !== undefined) updatePayload.avatarUrl = avatarUrl;
 
-    const updatedUser = await prisma.userProfile.update({
-      where: { email: authenticatedEmail },
-      data: updatePayload,
+    if (body.avatarUrl !== undefined) {
+      const avatar = validateAvatar(body.avatarUrl);
+      if (!avatar.ok) {
+        return NextResponse.json({ error: 'የፎቶ አድራሻው ትክክል አይደለም ወይም ከመጠን በላይ ትልቅ ነው' }, { status: 400 });
+      }
+      data.avatarUrl = avatar.value;
+    }
+
+    const updated = await prisma.userProfile.update({
+      where: { id: profile.id },
+      data,
+      select: { id: true, email: true, fullName: true, username: true, bio: true, avatarUrl: true },
     });
 
-    return NextResponse.json({
-      success: true,
-      message: "ፕሮፋይል በትክክል ተስተካክሏል",
-      user: updatedUser,
-    });
+    return NextResponse.json({ success: true, message: 'ፕሮፋይል በትክክል ተስተካክሏል', user: updated });
   } catch (error) {
-    console.error("Profile PUT Error:", error);
-    return NextResponse.json({ error: "ፕሮፋይሉን ማዘመን አልተቻለም፤ እባክዎ እንደገና ይሞክሩ" }, { status: 500 });
+    console.error('Profile PUT Error:', error);
+    return NextResponse.json({ error: 'ፕሮፋይሉን ማዘመን አልተቻለም፤ እባክዎ እንደገና ይሞክሩ' }, { status: 500 });
   }
 }

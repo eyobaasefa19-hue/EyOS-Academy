@@ -330,20 +330,9 @@ export default function CourseLearningPage() {
       await fetch("/api/lessons/progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          courseId, 
-          lessonId, 
-          isCompleted: targetLessonStatus 
-        }),
+        // ማንነት ከ session፣ ሽልማት ከ server ደንብ — ከ client አይላክም
+        body: JSON.stringify({ lessonId, isCompleted: targetLessonStatus }),
       });
-
-      if (targetLessonStatus) {
-        await fetch("/api/update-xp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ xpToAdd: 15, source: "lesson_completion" }),
-        });
-      }
     } catch (err) {
       console.log("Progress/XP update offline failover active:", err);
     } finally {

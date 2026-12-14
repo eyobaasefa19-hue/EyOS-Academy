@@ -1,21 +1,22 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../../lib/prisma";
+import { requireAdminPage } from "../../lib/auth";
 import { 
   TrendingUp, Users, BookOpen, Clock, 
   Plus, Settings, ChevronLeft, CreditCard, 
   Wallet, X, ShieldAlert 
 } from "lucide-react";
 
-// የ Prisma ግንኙነት (Database Connection)
-const prisma = new PrismaClient();
-
 export default async function AdminDashboardPage({
   searchParams,
 }: {
   searchParams: { modal?: string };
 }) {
+  // 🔒 Admin ብቻ — ያልገባ → /login፣ Admin ያልሆነ → /dashboard
+  await requireAdminPage();
+
   // ሞዳል መክፈቻና መዝጊያውን ከ URL ላይ ማንበብ
   const showModal = searchParams?.modal === "true";
 
@@ -60,12 +61,18 @@ export default async function AdminDashboardPage({
   // --- 2. አዲስ ኮርስ ወደ ዳታቤዝ ማስገቢያ (Server Action) ---
   async function addCourse(formData: FormData) {
     "use server";
-    
-    const title = formData.get("title") as string;
-    const category = formData.get("category") as string;
+
+    // 🔒 Server Action በቀጥታ POST ሊጠራ ስለሚችል እዚህም ራሱን የቻለ ማረጋገጫ ያስፈልጋል
+    await requireAdminPage();
+
+    const ALLOWED_CATEGORIES = ["Mobile Dev", "AI Tech", "Aviation", "Web Development"];
+    const title = String(formData.get("title") ?? "").trim();
+    const category = String(formData.get("category") ?? "");
     const price = Number(formData.get("price"));
 
-    if (!title || isNaN(price)) return;
+    if (title.length < 3 || title.length > 120) return;
+    if (!ALLOWED_CATEGORIES.includes(category)) return;
+    if (!Number.isFinite(price) || price < 0 || price > 1_000_000) return;
 
     // አዲሱን ኮርስ ወደ Prisma ማስገባት
     await prisma.course.create({

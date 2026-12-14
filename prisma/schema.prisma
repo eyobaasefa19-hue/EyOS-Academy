@@ -8,8 +8,15 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum Role {
+  STUDENT
+  ADMIN
+}
+
 model UserProfile {
   id               String   @id @default(uuid())
+  authId           String?  @unique // Supabase auth.users.id — ከ email ይልቅ በዚህ ይታሰራል
+  role             Role     @default(STUDENT)
   email            String   @unique
   username         String?  // 🌟 ለ UI Dashboard የተጨመረ
   fullName         String?
@@ -28,6 +35,7 @@ model UserProfile {
   progress    LessonProgress[]
   enrollments Enrollment[]
   payments    Payment[]
+  xpEvents    XpEvent[]
 }
 
 model Course {
@@ -113,4 +121,21 @@ model Payment {
 
   @@index([userId])
   @@index([courseId])
+}
+
+// XP/Coin ሽልማቶች በሙሉ በ server ብቻ የሚመዘገቡበት ledger።
+// @@unique([userId, source, refId]) → አንድ ሽልማት ለአንድ ነገር አንዴ ብቻ (idempotent)።
+model XpEvent {
+  id        String   @id @default(uuid())
+  userId    String
+  source    String   // LESSON_COMPLETE | AI_CHAT
+  refId     String   // lessonId, ወይም ለ chat የመልእክቱ uuid
+  xp        Int
+  coins     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, source, refId])
+  @@index([userId, source, createdAt])
 }

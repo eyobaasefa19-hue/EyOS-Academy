@@ -1,99 +1,74 @@
-import { NextResponse } from "next/server";
-// 100% Build ስህተት እንዳይፈጠር Safe Relative Path ተጠቅመናል
-import { prisma } from "../../../../lib/prisma";
+import { NextResponse } from 'next/server';
+import { prisma } from '../../../../lib/prisma';
+import { requireUser, authErrorResponse } from '../../../../lib/auth';
+import { rateLimit } from '../../../../lib/rate-limit';
+import { awardXp } from '../../../../lib/xp';
 
 export async function POST(req: Request) {
+  let profile;
   try {
-    const body = await req.json();
-    const { 
-      email, 
-      lessonId, 
-      isCompleted = true, 
-      xpReward = 15, 
-      coinReward = 5 
-    } = body;
+    profile = await requireUser();
+  } catch (e) {
+    return authErrorResponse(e);
+  }
 
-    // 1. አስፈላጊ መረጃዎች መሟላታቸውን ማረጋገጥ
-    if (!email || !lessonId) {
-      return NextResponse.json(
-        { error: "ኢሜይል (Email) እና Lesson ID ያስፈልጋሉ" },
-        { status: 400 }
-      );
+  const rl = rateLimit(`progress:${profile.id}`, 30, 60_000);
+  if (!rl.ok) {
+    return NextResponse.json(
+      { error: 'ብዙ ጥያቄ ልከዋል፤ እባክዎ ቆይተው ይሞክሩ።' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
+  let body: { lessonId?: unknown; isCompleted?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
+
+  const lessonId = typeof body.lessonId === 'string' ? body.lessonId.trim() : '';
+  const isCompleted = body.isCompleted === undefined ? true : body.isCompleted === true;
+
+  if (!lessonId || lessonId.length > 100) {
+    return NextResponse.json({ error: 'Lesson ID ያስፈልጋል' }, { status: 400 });
+  }
+
+  try {
+    // ትምህርቱ በ DB ውስጥ መኖሩን ያረጋግጣል (ሽልማቱን ከ client ሳይሆን ከ server ደንብ ብቻ)
+    const lesson = await prisma.lesson.findUnique({
+      where: { id: lessonId },
+      select: { id: true },
+    });
+
+    // ⚠️ ኮርሶች ገና mock data ናቸው (Phase 2: ኮርሶችን ከ DB ማንበብ)።
+    // እስከዚያ ድረስ በ localStorage ይቀመጣሉ፤ እዚህ ምንም አይጻፍም፣ ሽልማትም አይሰጥም።
+    if (!lesson) {
+      return NextResponse.json({ success: true, persisted: false, rewardGiven: false });
     }
 
-    // 2. የተማሪውን ፕሮፋይል መፈለግ
-    const userProfile = await prisma.userProfile.findUnique({
-      where: { email },
+    // TODO (Phase 2): isFreePreview || Enrollment መኖሩን እዚህ ያረጋግጡ (የክፍያ ፍሰት ሲገነባ)።
+
+    const progress = await prisma.lessonProgress.upsert({
+      where: { userId_lessonId: { userId: profile.id, lessonId } },
+      update: { isCompleted },
+      create: { userId: profile.id, lessonId, isCompleted },
     });
 
-    if (!userProfile) {
-      return NextResponse.json(
-        { error: "የተማሪ ፕሮፋይል አልተገኘም" },
-        { status: 404 }
-      );
-    }
-
-    // 3. ቀደም ሲል የተመዘገበ የትምህርት ሂደት መኖሩን ማረጋገጥ
-    const existingProgress = await prisma.lessonProgress.findUnique({
-      where: {
-        userId_lessonId: {
-          userId: userProfile.id,
-          lessonId,
-        },
-      },
-    });
-
-    // ለመጀመሪያ ጊዜ ትምህርቱን የጨረሰ መሆኑን መፈተሽ (ሽልማት ለመስጠት)
-    const isFirstTimeCompletion = 
-      (!existingProgress || !existingProgress.isCompleted) && isCompleted;
-
-    // 4. በ Prisma Transaction ሁለቱንም ስራዎች በአንድ ላይ መፈጸም
-    const result = await prisma.$transaction(async (tx) => {
-      // ሀ. የትምህርቱን ሂደት Upsert (ማዘመን ወይም መፍጠር) ማድረግ
-      const progress = await tx.lessonProgress.upsert({
-        where: {
-          userId_lessonId: {
-            userId: userProfile.id,
-            lessonId,
-          },
-        },
-        update: {
-          isCompleted,
-        },
-        create: {
-          userId: userProfile.id,
-          lessonId,
-          isCompleted,
-        },
-      });
-
-      // ለ. ለመጀመሪያ ጊዜ ከተጠናቀቀ ብቻ XP እና Coins ማሳደግ
-      let updatedUser = userProfile;
-      if (isFirstTimeCompletion) {
-        updatedUser = await tx.userProfile.update({
-          where: { id: userProfile.id },
-          data: {
-            xpPoints: { increment: xpReward },
-            coins: { increment: coinReward },
-          },
-        });
-      }
-
-      return { progress, updatedUser };
-    });
+    // ሽልማት ለመጀመሪያ ጊዜ መጨረስ ብቻ፤ ደግሞ ማጠናቀቅ/ማስቀረት XP አያስገኝም (XpEvent unique)።
+    const reward = isCompleted ? await awardXp(profile.id, 'LESSON_COMPLETE', lessonId) : null;
 
     return NextResponse.json({
       success: true,
-      progress: result.progress,
-      rewardGiven: isFirstTimeCompletion,
-      newXp: result.updatedUser.xpPoints,
-      newCoins: result.updatedUser.coins,
+      persisted: true,
+      progress,
+      rewardGiven: reward?.awarded ?? false,
+      newXp: reward?.xpPoints ?? profile.xpPoints,
+      newCoins: reward?.coins ?? profile.coins,
+      level: reward?.level,
     });
   } catch (error) {
-    console.error("Lesson Progress API Error:", error);
-    return NextResponse.json(
-      { error: "የትምህርቱን ሂደት መመዝገብ አልተቻለም" },
-      { status: 500 }
-    );
+    console.error('Lesson Progress API Error:', error);
+    return NextResponse.json({ error: 'የትምህርቱን ሂደት መመዝገብ አልተቻለም' }, { status: 500 });
   }
 }

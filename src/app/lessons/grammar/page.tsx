@@ -46,15 +46,11 @@ export default function AdvancedLessonDashboard() {
           setAuthUser(user);
           setIsUserLoggedIn(true);
           
-          const { data: profile } = await supabase
-            .from('UserProfile')
-            .select('xpPoints, streak')
-            .eq('id', user.id)
-            .single();
-
-          if (profile) {
-            setUserXp(profile.xpPoints || 0);
-            setStreak(profile.streak || 0);
+          const res = await fetch('/api/user/profile', { method: 'GET' });
+          if (res.ok) {
+            const data = await res.json();
+            setUserXp(data.user?.xpPoints || 0);
+            setStreak(data.user?.streak || 0);
           }
         }
       } catch (error) {
@@ -202,13 +198,7 @@ export default function AdvancedLessonDashboard() {
         setCompletedLessons((prev) => [...prev, currentLesson.id]);
       }
       
-      if (authUser) {
-        try {
-          await supabase.from('UserProfile').update({ xpPoints: finalXpToSave }).eq('id', authUser.id);
-        } catch (error) {
-          console.error("Error updating XP:", error);
-        }
-      }
+      // XP ለዚህ ትምህርት በ server በኩል ገና አልተዘጋጀም (Phase 2)። ቀጥታ DB ጽሑፍ ተዘግቷል።
     }
   };
 
