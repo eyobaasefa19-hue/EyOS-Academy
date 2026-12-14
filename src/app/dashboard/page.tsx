@@ -112,26 +112,26 @@ export default function ProDashboard() {
 
     const checkAuthAndFetchProfile = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        
-        // ማስተካከያ: router.push('/login') አጥፍተነዋል ምክንያቱም middleware እየጠበቀው ስለሆነ።
-        if (session) {
-          // ማንነት በ server ከ session cookie ይወሰናል — ልክ እንደ profile ገጽ GET ይጠቀማል
-          const res = await fetch("/api/user/profile", { method: "GET" });
+        // ማንነት ሁሉ በ server (session cookie) ይረጋገጣል — client session ላይ አይመረኮዝም።
+        const res = await fetch("/api/user/profile", { method: "GET" });
 
-          if (res.ok) {
-            const data = await res.json();
-            if (data.user) {
-              setStats({
-                username: data.user.username || session.user.email?.split("@")[0] || "Scholar",
-                xp: data.user.xpPoints || 0,
-                coins: data.user.coins || 0,
-                streakDays: data.user.streak || 0,
-                currentLevel: data.user.currentLevel || 1,
-                dailyGoalPercent: data.user.dailyGoalPercent || 0,
-              });
-              setIsAdmin(data.user.role === "ADMIN");
-            }
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.user) {
+            setStats({
+              username: data.user.username || data.user.email?.split("@")[0] || "Scholar",
+              xp: data.user.xpPoints || 0,
+              coins: data.user.coins || 0,
+              streakDays: data.user.streak || 0,
+              currentLevel: data.user.currentLevel || 1,
+              dailyGoalPercent: data.user.dailyGoalPercent || 0,
+            });
+            setIsAdmin(data.user.role === "ADMIN");
           }
         }
       } catch (err) {
