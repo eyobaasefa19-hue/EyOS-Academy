@@ -38,6 +38,9 @@ interface CourseItem {
   progressPercent: number;
 }
 
+// ለየትኞቹ ኮርሶች የትምህርት ማጫወቻ (learn page) ዳታ አለ
+const LEARN_READY = ["flutter-mobile-mastery", "aviation-logistics-pro"];
+
 export default function ProDashboard() {
   const router = useRouter();
   const [stats, setStats] = useState<UserStats>({
@@ -74,6 +77,7 @@ export default function ProDashboard() {
   ]);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState<string>("");
@@ -129,6 +133,7 @@ export default function ProDashboard() {
                 currentLevel: data.user.currentLevel || 1,
                 dailyGoalPercent: data.user.dailyGoalPercent || 0,
               });
+              setIsAdmin(data.user.role === "ADMIN");
             }
           }
         }
@@ -235,7 +240,7 @@ export default function ProDashboard() {
             {/* Daily Goal Card */}
             <div className="w-full md:w-80 bg-[#050b14]/80 rounded-2xl p-5 border border-white/10 backdrop-blur-2xl shadow-xl">
                <div className="flex justify-between items-center mb-3">
-                 <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Level {stats.currentLevel} Scholar</span>
+                 <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Level {stats.currentLevel} Scholar · {stats.xp} XP</span>
                  <span className="text-xs font-black text-indigo-300 bg-indigo-500/20 border border-indigo-500/30 px-3 py-1 rounded-lg">
                    {stats.dailyGoalPercent}% Goal
                  </span>
@@ -329,7 +334,7 @@ export default function ProDashboard() {
                   </div>
                 </div>
                 <Link
-                  href={`/courses/${course.id}/learn`}
+                  href={LEARN_READY.includes(course.id) ? `/courses/${course.id}/learn` : `/courses/${course.id}`}
                   className="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold px-6 py-3 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.3)] hover:shadow-[0_0_25px_rgba(79,70,229,0.5)] transition-all text-center shrink-0 flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
                 >
                   <PlayCircle className="w-4 h-4" />
@@ -357,10 +362,12 @@ export default function ProDashboard() {
             <User className="w-5 h-5" />
             <span className="text-[10px] font-medium">Profile</span>
           </Link>
-          <Link href="/admin" className="flex flex-col items-center gap-1.5 text-slate-500 hover:text-slate-300 transition-colors">
+          {isAdmin && (
+            <Link href="/admin" className="flex flex-col items-center gap-1.5 text-slate-500 hover:text-slate-300 transition-colors">
             <ShieldAlert className="w-5 h-5" />
             <span className="text-[10px] font-medium">Admin</span>
           </Link>
+          )}
         </div>
       </nav>
 
