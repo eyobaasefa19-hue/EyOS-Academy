@@ -1,11 +1,17 @@
 import './globals.css';
 import Navbar from '../components/Navbar';
-import { Inter } from 'next/font/google';
+import { Inter, Noto_Sans_Ethiopic } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 
-const inter = Inter({ subsets: ['latin'] });
+// Inter ለላቲን ፊደላት፤ Noto Sans Ethiopic ለአማርኛ (Ethiopic) ፊደላት
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const ethiopic = Noto_Sans_Ethiopic({
+  subsets: ['ethiopic'],
+  weight: ['400', '500', '700', '900'],
+  variable: '--font-ethiopic',
+  display: 'swap',
+});
 
-// PWA እና የገጽ መረጃዎች (Metadata)
 export const metadata: Metadata = {
   title: 'EyOS Academy - AI English Tutor',
   description: 'Personalized AI-powered English learning for Amharic speakers.',
@@ -17,9 +23,8 @@ export const metadata: Metadata = {
   },
 };
 
-// የስክሪን መጠን እና የቴማቲካዊ ከለር መቆጣጠሪያ (Viewport)
 export const viewport: Viewport = {
-  themeColor: '#090d16',
+  themeColor: '#050b14',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -31,12 +36,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} antialiased bg-gray-50 text-gray-900`}>
+    <html lang="en" className={`${inter.variable} ${ethiopic.variable}`}>
+      <body className="antialiased bg-[#050b14] text-slate-200">
         <Navbar />
-        <div className="pt-20 min-h-screen">
-          {children}
-        </div>
+        <div className="pt-20 min-h-screen">{children}</div>
       </body>
     </html>
   );

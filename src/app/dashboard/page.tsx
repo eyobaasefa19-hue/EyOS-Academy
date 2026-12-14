@@ -206,67 +206,7 @@ export default function ProDashboard() {
   return (
     <div className="min-h-screen bg-[#050b14] text-slate-200 font-sans pb-24 pt-4 selection:bg-indigo-500/30 relative">
       
-      {/* 1. TOP STATS BAR */}
-      <header className="sticky top-0 z-40 bg-[#050b14]/90 backdrop-blur-2xl border-b border-white/10 px-4 py-3 mb-6">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 p-0.5 shadow-[0_0_20px_rgba(99,102,241,0.4)]">
-              <div className="w-full h-full bg-[#050b14] rounded-[14px] flex items-center justify-center font-black text-sm text-indigo-400">
-                EY
-              </div>
-            </div>
-            <div>
-              <span className="text-sm font-black tracking-wide text-white block">
-                EyOS <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Academy</span>
-              </span>
-              <span className="text-[10px] text-slate-400 font-medium">Lvl {stats.currentLevel} Student</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-xl text-amber-400 font-extrabold text-xs shadow-[0_0_15px_rgba(245,158,11,0.1)]">
-              <Flame className="w-4 h-4 fill-amber-500 text-amber-500 animate-pulse" /> 
-              <span>{stats.streakDays} <span className="text-[10px] font-normal text-amber-300 hidden sm:inline">Days</span></span>
-            </div>
-            <div className="flex items-center gap-1.5 bg-indigo-500/10 border border-indigo-500/30 px-3 py-1.5 rounded-xl text-indigo-400 font-extrabold text-xs shadow-[0_0_15px_rgba(99,102,241,0.1)]">
-              <Zap className="w-4 h-4 fill-indigo-400 text-indigo-400" />
-              <span>{stats.xp} <span className="text-[10px] font-normal text-indigo-300 hidden sm:inline">XP</span></span>
-            </div>
-
-            <button 
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-slate-300 focus:outline-none cursor-pointer active:scale-95 md:hidden"
-            >
-              {isMenuOpen ? <X className="w-5 h-5 text-rose-400" /> : <Menu className="w-5 h-5" />}
-            </button>
-
-            {/* Desktop Logout - Hidden on mobile */}
-            <button 
-              onClick={handleSignOut}
-              className="hidden md:flex items-center gap-2 bg-rose-500/10 border border-rose-500/30 px-3 py-1.5 rounded-xl text-rose-400 font-extrabold text-xs hover:bg-rose-500/20 transition-all"
-            >
-              <LogOut className="w-4 h-4" />
-              Exit
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Dropdown Menu */}
-        {isMenuOpen && (
-          <div className="absolute top-full right-4 left-4 bg-[#0c1322]/95 backdrop-blur-3xl border border-white/10 rounded-2xl shadow-2xl p-3 mt-2 z-50 animate-in slide-in-from-top-3 duration-200 md:hidden">
-            <div className="flex flex-col gap-1.5">
-              <button 
-                onClick={handleSignOut}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-semibold text-sm transition-all w-full text-left cursor-pointer"
-              >
-                <LogOut className="w-5 h-5" />
-                ይውጡ (Log Out)
-              </button>
-            </div>
-          </div>
-        )}
-      </header>
+      {/* Stats are shown in the hero card below; the global Navbar handles navigation. */}
 
       <main className="max-w-5xl mx-auto px-4 space-y-10">
         {/* 2. WELCOME HERO BANNER */}
