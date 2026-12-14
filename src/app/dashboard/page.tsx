@@ -116,11 +116,8 @@ export default function ProDashboard() {
         
         // ማስተካከያ: router.push('/login') አጥፍተነዋል ምክንያቱም middleware እየጠበቀው ስለሆነ።
         if (session) {
-          const res = await fetch("/api/user/profile", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: session.user.email }),
-          });
+          // ማንነት በ server ከ session cookie ይወሰናል — ልክ እንደ profile ገጽ GET ይጠቀማል
+          const res = await fetch("/api/user/profile", { method: "GET" });
 
           if (res.ok) {
             const data = await res.json();
