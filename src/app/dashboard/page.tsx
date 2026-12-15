@@ -52,29 +52,7 @@ export default function ProDashboard() {
     dailyGoalPercent: 0,
   });
 
-  const [inProgressCourses, setInProgressCourses] = useState<CourseItem[]>([
-    {
-      id: "flutter-mobile-mastery",
-      title: "Full-Stack Flutter & Supabase App",
-      category: "Mobile Dev",
-      totalLessons: 6,
-      progressPercent: 0,
-    },
-    {
-      id: "aviation-logistics-pro",
-      title: "Aviation Logistics & Ground Operations",
-      category: "Aviation & Logistics",
-      totalLessons: 5,
-      progressPercent: 0,
-    },
-    {
-      id: "ai-prompt-engineering",
-      title: "Advanced AI Prompt Engineering",
-      category: "AI & Tech",
-      totalLessons: 3,
-      progressPercent: 0,
-    }
-  ]);
+  const [inProgressCourses, setInProgressCourses] = useState<CourseItem[]>([]);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -132,6 +110,15 @@ export default function ProDashboard() {
               dailyGoalPercent: data.user.dailyGoalPercent || 0,
             });
             setIsAdmin(data.user.role === "ADMIN");
+            setInProgressCourses(
+              (data.enrolledCourses || []).map((c: any) => ({
+                id: c.id,
+                title: c.title,
+                category: "",
+                totalLessons: c.totalLessons || 0,
+                progressPercent: c.progressPercentage || 0,
+              }))
+            );
           }
         }
       } catch (err) {
@@ -309,6 +296,11 @@ export default function ProDashboard() {
           </div>
           
           <div className="grid gap-3.5">
+            {inProgressCourses.length === 0 && (
+              <div className="bg-[#0c1322]/80 border border-white/10 rounded-2xl p-5 text-center text-xs text-slate-400">
+                ገና ምንም ኮርስ አልተመዘገቡም። <Link href="/courses" className="text-indigo-400 font-bold">ኮርሶችን ይመልከቱ</Link>
+              </div>
+            )}
             {inProgressCourses.map((course) => (
               <div key={course.id} className="bg-[#0c1322]/80 hover:bg-[#111a2e] backdrop-blur-md transition-all duration-300 border border-white/10 hover:border-indigo-500/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 group shadow-lg">
                 <div className="flex-1 w-full">
