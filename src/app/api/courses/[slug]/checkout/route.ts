@@ -1,0 +1,89 @@
+import { randomUUID } from 'crypto';
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '../../../../../lib/prisma';
+import { requireUser, authErrorResponse } from '../../../../../lib/auth';
+import { rateLimit } from '../../../../../lib/rate-limit';
+import { CATALOG } from '../../../../../lib/catalog';
+import { initializeTransaction } from '../../../../../lib/chapa';
+
+export const runtime = 'nodejs';
+
+export async function POST(req: NextRequest, { params }: { params: { slug: string } }) {
+  let profile;
+  try {
+    profile = await requireUser();
+  } catch (e) {
+    return authErrorResponse(e);
+  }
+
+  const rl = rateLimit(`checkout:${profile.id}`, 10, 60_000);
+  if (!rl.ok) {
+    return NextResponse.json({ error: 'ብዙ ጥያቄ ልከዋል፤ እባክዎ ቆይተው ይሞክሩ።' }, { status: 429 });
+  }
+
+  // ዋጋው ሁልጊዜ ከ server catalog ነው — ከ client አይቀበልም
+  const entry = CATALOG[params.slug];
+  if (!entry) return NextResponse.json({ error: 'ኮርሱ አልተገኘም' }, { status: 404 });
+
+  try {
+    const course = await prisma.course.upsert({
+      where: { slug: entry.slug },
+      update: {},
+      create: {
+        slug: entry.slug,
+        title: entry.title,
+        subtitle: entry.subtitle,
+        description: entry.description,
+        category: entry.category,
+        price: entry.price,
+        isPublished: true,
+      },
+    });
+
+    // ነፃ ኮርስ: ወዲያውኑ ይመዝገብ
+    if (entry.price <= 0) {
+      await prisma.enrollment.upsert({
+        where: { userId_courseId: { userId: profile.id, courseId: course.id } },
+        update: {},
+        create: { userId: profile.id, courseId: course.id },
+      });
+      return NextResponse.json({ success: true, enrolled: true });
+    }
+
+    // ለተከፈለ ኮርስ: አስቀድሞ የተከፈለ ከሆነ አትክፈል
+    const already = await prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId: profile.id, courseId: course.id } },
+    });
+    if (already) return NextResponse.json({ success: true, enrolled: true });
+
+    const txRef = `eyos-${randomUUID()}`;
+    await prisma.payment.create({
+      data: {
+        userId: profile.id,
+        courseId: course.id,
+        amount: entry.price,
+        currency: 'ETB',
+        status: 'PENDING',
+        txRef,
+      },
+    });
+
+    const origin = req.nextUrl.origin;
+    const checkoutUrl = await initializeTransaction({
+      amount: entry.price,
+      currency: 'ETB',
+      email: profile.email,
+      firstName: profile.fullName || profile.username || 'Student',
+      lastName: 'EyOS',
+      txRef,
+      returnUrl: `${origin}/api/payments/verify?tx_ref=${encodeURIComponent(txRef)}`,
+      title: 'EyOS Academy',
+      description: entry.title,
+    });
+
+    return NextResponse.json({ success: true, checkoutUrl });
+  } catch (error) {
+    console.error('Checkout error:', error);
+    return NextResponse.json({ error: 'ክፍያውን መጀመር አልተቻለም፤ እንደገና ይሞክሩ።' }, { status: 500 });
+  }
+}

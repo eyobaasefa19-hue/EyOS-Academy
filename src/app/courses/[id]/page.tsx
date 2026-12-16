@@ -244,12 +244,13 @@ export default function CourseDetailPage() {
 
   const [enrollMsg, setEnrollMsg] = useState<string | null>(null);
   const [isEnrolling, setIsEnrolling] = useState(false);
+  const [isEnrolled, setIsEnrolled] = useState(false);
 
   const handleEnroll = async () => {
     setIsEnrolling(true);
     setEnrollMsg(null);
     try {
-      const res = await fetch(`/api/courses/${course.id}/enroll`, { method: "POST" });
+      const res = await fetch(`/api/courses/${course.id}/checkout`, { method: "POST" });
       if (res.status === 401) {
         router.push("/login");
         return;
@@ -259,7 +260,14 @@ export default function CourseDetailPage() {
         setEnrollMsg(data.error || "ምዝገባው አልተሳካም፤ እንደገና ይሞክሩ።");
         return;
       }
-      router.push("/dashboard");
+      if (data.checkoutUrl) {
+        // ወደ ክፍያ ገጽ ይወስዳል፤ ከተከፈለ በኋላ /api/payments/verify ያረጋግጣል
+        window.location.href = data.checkoutUrl;
+        return;
+      }
+      // ተጠቃሚው በገጹ ላይ ይቆያል — ዳሽቦርድ መሄድ ከፈለገ የራሱ ምርጫ ነው
+      setIsEnrolled(true);
+      setEnrollMsg("ተመዝግበዋል ✅ ኮርሱን ከዳሽቦርድ ማየት ይችላሉ።");
     } catch {
       setEnrollMsg("ግንኙነት ችግር አጋጥሟል፤ እንደገና ይሞክሩ።");
     } finally {
@@ -451,10 +459,10 @@ export default function CourseDetailPage() {
 
             <button
               onClick={handleEnroll}
-              disabled={isEnrolling}
+              disabled={isEnrolling || isEnrolled}
               className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-600/30 active:scale-95 text-sm"
             >
-              {isEnrolling ? "በመመዝገብ ላይ..." : "አሁኑኑ ይመዝገቡ (Enroll Now)"}
+              {isEnrolling ? "በመመዝገብ ላይ..." : isEnrolled ? "✓ ተመዝግበዋል" : "አሁኑኑ ይመዝገቡ (Enroll Now)"}
             </button>
             {enrollMsg && <p className="text-xs text-amber-300 text-center">{enrollMsg}</p>}
 

@@ -13,6 +13,30 @@ export type CatalogCourse = {
 };
 
 export const CATALOG: Record<string, CatalogCourse> = {
+  "eyoslingua-grammar": {
+    slug: "eyoslingua-grammar",
+    title: "English Grammar Essentials",
+    subtitle: "ከ Beginner እስከ Advanced — 33 የሰዋስው ክፍሎች በአማርኛ ማብራሪያ",
+    description: "የቃል ክፍሎች፣ Tenses፣ Conditionals፣ Passive Voice እና ሌሎች ዋና ዋና የእንግሊዝኛ ሰዋስው ርዕሶች በምሳሌና ጥያቄ።",
+    category: "English Lessons",
+    price: 0,
+  },
+  "eyoslingua-vocabulary": {
+    slug: "eyoslingua-vocabulary",
+    title: "Core English Vocabulary Builder",
+    subtitle: "90 አስፈላጊ የእንግሊዝኛ ቃላት በአማርኛ ትርጉምና ምሳሌ",
+    description: "በየዕለቱ ጥቅም ላይ የሚውሉ ቃላትን በምድብና በደረጃ (A2–C1) ተማር፤ ከእያንዳንዱ ቃል ጋር ምሳሌ አረፍተ ነገር ተካትቷል።",
+    category: "English Lessons",
+    price: 0,
+  },
+  "eyoslingua-lessons": {
+    slug: "eyoslingua-lessons",
+    title: "Everyday English Lessons",
+    subtitle: "83 የትምህርት ክፍሎች — ከሰላምታ እስከ የሥራ ቦታ እንግሊዝኛ",
+    description: "ለጀማሪ፣ መካከለኛና ከፍተኛ ደረጃ የተዘጋጁ ትምህርቶች፤ እያንዳንዱ ክፍል የቃላት ዝርዝርና አጭር ሰዋስው አለው።",
+    category: "English Lessons",
+    price: 0,
+  },
   "flutter-mobile-mastery": {
     slug: "flutter-mobile-mastery",
     title: "Full-Stack Flutter & Supabase Mobile App Development",
