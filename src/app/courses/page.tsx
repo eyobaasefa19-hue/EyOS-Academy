@@ -109,7 +109,7 @@ const MOCK_COURSES: Course[] = [
       title: "Senior Ground Logistics Specialist",
       avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop"
     }
-  }
+  },
   {
     id: "eyoslingua-grammar",
     title: "English Grammar Essentials",
