@@ -29,7 +29,7 @@ function buildUserResponse(user: FullProfile) {
     const totalLessons = course.lessons.length;
     const completedLessons = course.lessons.filter((l) => completedIds.has(l.id)).length;
     return {
-      id: course.id,
+      id: course.slug ?? course.id,
       title: course.title,
       description: course.description || '',
       thumbnail: course.thumbnail || null,

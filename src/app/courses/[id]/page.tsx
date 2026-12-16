@@ -242,6 +242,36 @@ export default function CourseDetailPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
 
+  const [enrollMsg, setEnrollMsg] = useState<string | null>(null);
+  const [isEnrolling, setIsEnrolling] = useState(false);
+
+  const handleEnroll = async () => {
+    setIsEnrolling(true);
+    setEnrollMsg(null);
+    try {
+      const res = await fetch(`/api/courses/${course.id}/checkout`, { method: "POST" });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setEnrollMsg(data.error || "ምዝገባው አልተሳካም፤ እንደገና ይሞክሩ።");
+        return;
+      }
+      if (data.checkoutUrl) {
+        // ወደ ክፍያ ገጽ ይወስዳል፤ ከተከፈለ በኋላ /api/payments/verify ያረጋግጣል
+        window.location.href = data.checkoutUrl;
+        return;
+      }
+      router.push("/dashboard");
+    } catch {
+      setEnrollMsg("ግንኙነት ችግር አጋጥሟል፤ እንደገና ይሞክሩ።");
+    } finally {
+      setIsEnrolling(false);
+    }
+  };
+
   const toggleChapter = (id: string) => {
     setActiveChapter(activeChapter === id ? null : id);
   };
@@ -425,11 +455,13 @@ export default function CourseDetailPage() {
             </div>
 
             <button
-              onClick={() => setIsPaymentModalOpen(true)}
-              className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-600/30 active:scale-95 text-sm"
+              onClick={handleEnroll}
+              disabled={isEnrolling}
+              className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-600/30 active:scale-95 text-sm"
             >
-              አሁኑኑ ይመዝገቡ (Enroll Now)
+              {isEnrolling ? "በመመዝገብ ላይ..." : "አሁኑኑ ይመዝገቡ (Enroll Now)"}
             </button>
+            {enrollMsg && <p className="text-xs text-amber-300 text-center">{enrollMsg}</p>}
 
             <div className="pt-6 border-t border-gray-800/80 space-y-3">
               <h3 className="text-sm font-bold text-white mb-4">ይህ ኮርስ የሚያካትታቸው፡</h3>

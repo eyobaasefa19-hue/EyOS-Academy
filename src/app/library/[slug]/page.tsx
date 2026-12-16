@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import content from "../../../data/eyoslingua.json";
 import EnrollButton from "./EnrollButton";
+import Reveal from "./Reveal";
+import VocabSearch from "./VocabSearch";
 
 type Unit = { title: string; level: string; am: string; explain: string; example: string; question: string; answer: string; options: string[] };
 type Word = { word: string; meaning: string; pos: string; level: string; category: string; example: string };
@@ -33,6 +35,7 @@ export default function LibraryCoursePage({ params }: { params: { slug: string }
         <h1 className="text-2xl md:text-3xl font-black text-white">{meta.title}</h1>
         <p className="text-sm text-slate-400">{meta.subtitle}</p>
         <EnrollButton slug={params.slug} />
+        <p className="text-xs text-slate-500">ምክር፦ እያንዳንዱን ክፍል አንብብ፣ ጥያቄውን ራስህ ለመመለስ ሞክር፣ ከዚያ «መልሱን አሳይ» ጠቅ አድርግ።</p>
       </header>
 
       {params.slug === "eyoslingua-grammar" &&
@@ -52,26 +55,12 @@ export default function LibraryCoursePage({ params }: { params: { slug: string }
                   <li key={o}>{o}</li>
                 ))}
               </ul>
-              <p className="text-xs text-amber-300">መልስ፦ {u.answer}</p>
+              <Reveal answer={u.answer} />
             </div>
           </section>
         ))}
 
-      {params.slug === "eyoslingua-vocabulary" &&
-        Object.entries(groupBy(vocab)).map(([level, words]) => (
-          <section key={level} className="space-y-3">
-            <h2 className="text-sm font-black uppercase tracking-wider text-indigo-400">{level} · {words.length} ቃላት</h2>
-            <div className="grid gap-2 md:grid-cols-2">
-              {words.map((w) => (
-                <div key={w.word} className="bg-[#0c1322] border border-white/10 rounded-xl p-4">
-                  <p className="text-white font-bold">{w.word} <span className="text-[11px] text-slate-500">({w.pos})</span></p>
-                  <p className="text-sm text-emerald-300">{w.meaning}</p>
-                  <p className="text-xs text-slate-400 mt-1">{w.example}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
+      {params.slug === "eyoslingua-vocabulary" && <VocabSearch words={vocab} />}
 
       {params.slug === "eyoslingua-lessons" &&
         Object.entries(groupBy(lessons)).map(([level, items]) => (

@@ -40,6 +40,7 @@ model UserProfile {
 
 model Course {
   id            String   @id @default(uuid())
+  slug          String?  @unique // የ frontend ገጽ id (ለምሳሌ flutter-mobile-mastery)
   title         String
   subtitle      String?  // 🌟 ለ UI የተጨመረ
   description   String
