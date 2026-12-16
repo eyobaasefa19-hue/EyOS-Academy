@@ -110,10 +110,76 @@ const MOCK_COURSES: Course[] = [
       avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop"
     }
   }
+  {
+    id: "eyoslingua-grammar",
+    title: "English Grammar Essentials",
+    subtitle: "ከ Beginner እስከ Advanced — 33 የሰዋስው ክፍሎች በአማርኛ ማብራሪያ",
+    description: "የቃል ክፍሎች፣ Tenses፣ Conditionals፣ Passive Voice እና ሌሎች ዋና ዋና ርዕሶች በምሳሌና ጥያቄ።",
+    thumbnail: "https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=800&auto=format&fit=crop",
+    category: "English Lessons",
+    price: 0,
+    rating: 4.8,
+    reviewsCount: 0,
+    studentsCount: 0,
+    duration: "8h 00m",
+    lessonsCount: 33,
+    difficulty: "All Levels",
+    language: "አማርኛ / English",
+    instructor: {
+      id: "inst-1",
+      name: "Eyob Asefa",
+      title: "Senior Full-Stack Developer",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop"
+    },
+  },
+  {
+    id: "eyoslingua-vocabulary",
+    title: "Core English Vocabulary Builder",
+    subtitle: "90 አስፈላጊ የእንግሊዝኛ ቃላት በአማርኛ ትርጉምና ምሳሌ",
+    description: "በየዕለቱ ጥቅም ላይ የሚውሉ ቃላትን በምድብና በደረጃ ተማር፤ ከእያንዳንዱ ቃል ጋር ምሳሌ አለ።",
+    thumbnail: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=800&auto=format&fit=crop",
+    category: "English Lessons",
+    price: 0,
+    rating: 4.8,
+    reviewsCount: 0,
+    studentsCount: 0,
+    duration: "3h 30m",
+    lessonsCount: 90,
+    difficulty: "All Levels",
+    language: "አማርኛ / English",
+    instructor: {
+      id: "inst-1",
+      name: "Eyob Asefa",
+      title: "Senior Full-Stack Developer",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop"
+    },
+  },
+  {
+    id: "eyoslingua-lessons",
+    title: "Everyday English Lessons",
+    subtitle: "83 የትምህርት ክፍሎች — ከሰላምታ እስከ የሥራ ቦታ እንግሊዝኛ",
+    description: "ለጀማሪ፣ መካከለኛና ከፍተኛ ደረጃ የተዘጋጁ ትምህርቶች፤ እያንዳንዱ ክፍል የቃላት ዝርዝርና አጭር ሰዋስው አለው።",
+    thumbnail: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=800&auto=format&fit=crop",
+    category: "English Lessons",
+    price: 0,
+    rating: 4.8,
+    reviewsCount: 0,
+    studentsCount: 0,
+    duration: "20h 00m",
+    lessonsCount: 83,
+    difficulty: "All Levels",
+    language: "አማርኛ / English",
+    instructor: {
+      id: "inst-1",
+      name: "Eyob Asefa",
+      title: "Senior Full-Stack Developer",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop"
+    },
+  },
 ];
 
 // 🌟 የተስተካከለ: "Mobile Development" የሚለውን አውጥተን ቀጥታ "Web Tech" አድርገነዋል
-const CATEGORIES = ["All", "Web Tech", "Artificial Intelligence", "Aviation & Logistics"];
+const CATEGORIES = ["All", "Web Tech", "Artificial Intelligence", "Aviation & Logistics", "English Lessons"];
 
 export default function CourseCatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -276,7 +342,7 @@ export default function CourseCatalogPage() {
 
                     {/* Action Link */}
                     <Link
-                      href={`/courses/${course.id}`}
+                      href={course.id.startsWith("eyoslingua-") ? `/library/${course.id}` : `/courses/${course.id}`}
                       className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl text-center transition-all block shadow-md shadow-indigo-600/20"
                     >
                       ኮርሱን ይመልከቱ (View Course)
