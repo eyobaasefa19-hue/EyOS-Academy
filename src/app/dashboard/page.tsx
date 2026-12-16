@@ -323,7 +323,7 @@ export default function ProDashboard() {
                   </div>
                 </div>
                 <Link
-                  href={LEARN_READY.includes(course.id) ? `/courses/${course.id}/learn` : `/courses/${course.id}`}
+                  href={course.id.startsWith("eyoslingua-") ? `/library/${course.id}` : LEARN_READY.includes(course.id) ? `/courses/${course.id}/learn` : `/courses/${course.id}`}
                   className="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold px-6 py-3 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.3)] hover:shadow-[0_0_25px_rgba(79,70,229,0.5)] transition-all text-center shrink-0 flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
                 >
                   <PlayCircle className="w-4 h-4" />

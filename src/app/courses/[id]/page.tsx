@@ -249,7 +249,7 @@ export default function CourseDetailPage() {
     setIsEnrolling(true);
     setEnrollMsg(null);
     try {
-      const res = await fetch(`/api/courses/${course.id}/enroll`, { method: "POST" });
+      const res = await fetch(`/api/courses/${course.id}/checkout`, { method: "POST" });
       if (res.status === 401) {
         router.push("/login");
         return;
@@ -257,6 +257,11 @@ export default function CourseDetailPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setEnrollMsg(data.error || "ምዝገባው አልተሳካም፤ እንደገና ይሞክሩ።");
+        return;
+      }
+      if (data.checkoutUrl) {
+        // ወደ ክፍያ ገጽ ይወስዳል፤ ከተከፈለ በኋላ /api/payments/verify ያረጋግጣል
+        window.location.href = data.checkoutUrl;
         return;
       }
       router.push("/dashboard");
