@@ -12,13 +12,15 @@ import {
 export default async function AdminDashboardPage({
   searchParams,
 }: {
-  searchParams: { modal?: string };
+  searchParams: Promise<{ modal?: string }>;
 }) {
   // 🔒 Admin ብቻ — ያልገባ → /login፣ Admin ያልሆነ → /dashboard
   await requireAdminPage();
 
   // ሞዳል መክፈቻና መዝጊያውን ከ URL ላይ ማንበብ
-  const showModal = searchParams?.modal === "true";
+  // Next 15: searchParams async ነው
+  const sp = await searchParams;
+  const showModal = sp?.modal === "true";
 
   // --- 1. ትክክለኛ መረጃዎችን ከ ዳታቤዝ ማንበብ (Fetching Real Data) ---
   

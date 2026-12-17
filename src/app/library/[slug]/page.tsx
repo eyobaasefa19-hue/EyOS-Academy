@@ -20,8 +20,9 @@ const groupBy = <T extends { level: string }>(items: T[]) =>
     return acc;
   }, {});
 
-export default function LibraryCoursePage({ params }: { params: { slug: string } }) {
-  const meta = META[params.slug];
+export default async function LibraryCoursePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const meta = META[slug];
   if (!meta) notFound();
 
   const grammar = content.grammar as Unit[];
@@ -34,11 +35,11 @@ export default function LibraryCoursePage({ params }: { params: { slug: string }
         <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-400">English Lessons</span>
         <h1 className="text-2xl md:text-3xl font-black text-white">{meta.title}</h1>
         <p className="text-sm text-slate-400">{meta.subtitle}</p>
-        <EnrollButton slug={params.slug} />
+        <EnrollButton slug={slug} />
         <p className="text-xs text-slate-500">ምክር፦ እያንዳንዱን ክፍል አንብብ፣ ጥያቄውን ራስህ ለመመለስ ሞክር፣ ከዚያ «መልሱን አሳይ» ጠቅ አድርግ።</p>
       </header>
 
-      {params.slug === "eyoslingua-grammar" &&
+      {slug === "eyoslingua-grammar" &&
         grammar.map((u, i) => (
           <section key={i} className="bg-[#0c1322] border border-white/10 rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -60,9 +61,9 @@ export default function LibraryCoursePage({ params }: { params: { slug: string }
           </section>
         ))}
 
-      {params.slug === "eyoslingua-vocabulary" && <VocabSearch words={vocab} />}
+      {slug === "eyoslingua-vocabulary" && <VocabSearch words={vocab} />}
 
-      {params.slug === "eyoslingua-lessons" &&
+      {slug === "eyoslingua-lessons" &&
         Object.entries(groupBy(lessons)).map(([level, items]) => (
           <section key={level} className="space-y-4">
             <h2 className="text-sm font-black uppercase tracking-wider text-indigo-400">{level} · {items.length} ክፍሎች</h2>

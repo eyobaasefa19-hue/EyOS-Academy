@@ -6,7 +6,7 @@ import { CATALOG } from '../../../../../lib/catalog';
 
 export const runtime = 'nodejs';
 
-export async function POST(_req: NextRequest, { params }: { params: { slug: string } }) {
+export async function POST(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   let profile;
   try {
     profile = await requireUser();
@@ -22,7 +22,8 @@ export async function POST(_req: NextRequest, { params }: { params: { slug: stri
     );
   }
 
-  const entry = CATALOG[params.slug];
+  const { slug } = await params;
+  const entry = CATALOG[slug];
   if (!entry) {
     return NextResponse.json({ error: 'ኮርሱ አልተገኘም' }, { status: 404 });
   }

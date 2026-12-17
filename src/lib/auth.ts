@@ -14,8 +14,9 @@ export class AuthError extends Error {
   }
 }
 
-function createSupabaseServerClient() {
-  const cookieStore = cookies();
+async function createSupabaseServerClient() {
+  // Next 15: cookies() async ነው
+  const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -42,7 +43,7 @@ export type SessionUser = { authId: string; email: string };
 
 /** ከ Supabase session (cookie) ላይ የገባውን ተጠቃሚ ያረጋግጣል። JWT በ Supabase server ይረጋገጣል (getUser)። */
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error,
