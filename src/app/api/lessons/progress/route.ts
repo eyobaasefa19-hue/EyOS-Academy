@@ -1,3 +1,4 @@
+import { sameOriginOrError } from '../../../../lib/origin';
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
 import { requireUser, authErrorResponse } from '../../../../lib/auth';
@@ -5,6 +6,9 @@ import { rateLimit } from '../../../../lib/rate-limit';
 import { awardXp } from '../../../../lib/xp';
 
 export async function POST(req: Request) {
+  const originErr = sameOriginOrError(req);
+  if (originErr) return originErr;
+
   let profile;
   try {
     profile = await requireUser();

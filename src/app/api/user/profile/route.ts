@@ -1,3 +1,4 @@
+import { sameOriginOrError } from '../../../../lib/origin';
 import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../../lib/prisma';
@@ -117,6 +118,9 @@ function validateAvatar(v: unknown): { ok: true; value: string | null } | { ok: 
 // PUT — ፕሮፋይል ማስተካከያ (fullName, bio, avatarUrl ብቻ)
 // Email መቀየር በ Supabase Auth (supabase.auth.updateUser) ነው እንጂ እዚህ አይደለም።
 export async function PUT(req: Request) {
+  const originErr = sameOriginOrError(req);
+  if (originErr) return originErr;
+
   let profile;
   try {
     profile = await requireUser();

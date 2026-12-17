@@ -1,3 +1,4 @@
+import { sameOriginOrError } from '../../../lib/origin';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser, authErrorResponse } from '../../../lib/auth';
@@ -11,6 +12,9 @@ const MAX_MESSAGE_LENGTH = 1000;
 const MIN_LENGTH_FOR_XP = 10; // "a", "hi" በመላክ XP እንዳይታረስ
 
 export async function POST(req: NextRequest) {
+  const originErr = sameOriginOrError(req);
+  if (originErr) return originErr;
+
   // 1. Authentication
   let profile;
   try {
