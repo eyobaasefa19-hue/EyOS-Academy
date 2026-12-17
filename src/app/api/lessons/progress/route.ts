@@ -1,3 +1,4 @@
+import { recordActivity } from '../../../../lib/streak';
 import { sameOriginOrError } from '../../../../lib/origin';
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
@@ -72,6 +73,7 @@ export async function POST(req: Request) {
     });
 
     // ሽልማት ለመጀመሪያ ጊዜ መጨረስ ብቻ፤ ደግሞ ማጠናቀቅ/ማስቀረት XP አያስገኝም (XpEvent unique)።
+  await recordActivity(profile.id).catch(() => {});
     const reward = isCompleted ? await awardXp(profile.id, 'LESSON_COMPLETE', lessonId) : null;
 
     return NextResponse.json({

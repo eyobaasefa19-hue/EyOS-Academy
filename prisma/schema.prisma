@@ -36,6 +36,7 @@ model UserProfile {
   enrollments Enrollment[]
   payments    Payment[]
   xpEvents    XpEvent[]
+  studyLogs   StudyLog[]
 }
 
 model Course {
@@ -139,4 +140,16 @@ model XpEvent {
 
   @@unique([userId, source, refId])
   @@index([userId, source, createdAt])
+}
+
+// P2-04: የእንቅስቃሴ ቀናት (streak እና ዕለታዊ ግብ ከዚህ ይሰላሉ)። day = "YYYY-MM-DD" በ Africa/Addis_Ababa።
+model StudyLog {
+  id         String      @id @default(uuid())
+  userId     String
+  day        String
+  activities Int         @default(0)
+  user       UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+  @@index([userId])
 }

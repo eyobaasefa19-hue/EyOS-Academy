@@ -1,3 +1,4 @@
+import { recordActivity } from '../../../lib/streak';
 import { sameOriginOrError } from '../../../lib/origin';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
@@ -67,6 +68,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  await recordActivity(profile.id).catch(() => {});
   // 5. XP — በ server ብቻ፣ በdaily cap
   let xp = null;
   if (message.length >= MIN_LENGTH_FOR_XP) {

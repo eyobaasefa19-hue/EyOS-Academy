@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../../lib/prisma';
 import { requireUser, authErrorResponse } from '../../../../lib/auth';
 import { levelFromXp } from '../../../../lib/xp';
+import { computeStreak } from '../../../../lib/streak';
 
 const profileInclude = {
   enrollments: {
@@ -18,7 +19,7 @@ async function loadFullProfile(id: string): Promise<FullProfile> {
   return prisma.userProfile.findUniqueOrThrow({ where: { id }, include: profileInclude });
 }
 
-function buildUserResponse(user: FullProfile) {
+function buildUserResponse(user: FullProfile, study: { streak: number; todayActivities: number }) {
   const completedIds = new Set(user.progress.filter((p) => p.isCompleted).map((p) => p.lessonId));
 
   const currentXP = user.xpPoints ?? 0;
@@ -49,7 +50,7 @@ function buildUserResponse(user: FullProfile) {
     role: user.role,
     xpPoints: currentXP,
     coins: user.coins ?? 0,
-    streakDays: user.streak ?? 0,
+    streakDays: study.streak,
     currentLevel,
     levelProgressPercent,
   };
@@ -59,8 +60,9 @@ function buildUserResponse(user: FullProfile) {
     user: {
       ...base,
       username: user.username || user.fullName || user.email.split('@')[0],
-      streak: user.streak ?? 0,
-      dailyGoalPercent: user.dailyGoalPercent ?? 0,
+      streak: study.streak,
+      // ዕለታዊ ግብ = ዛሬ ቢያንስ አንድ እንቅስቃሴ (100%) ወይም 0%
+      dailyGoalPercent: study.todayActivities > 0 ? 100 : 0,
     },
     profile: base,
     stats: {
@@ -74,7 +76,8 @@ function buildUserResponse(user: FullProfile) {
 async function handleRead() {
   try {
     const profile = await requireUser();
-    return buildUserResponse(await loadFullProfile(profile.id));
+    const [full, study] = await Promise.all([loadFullProfile(profile.id), computeStreak(profile.id)]);
+    return buildUserResponse(full, study);
   } catch (e) {
     try {
       return authErrorResponse(e);
