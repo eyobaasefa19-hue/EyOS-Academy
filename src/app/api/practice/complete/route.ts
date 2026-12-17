@@ -1,3 +1,4 @@
+import { sameOriginOrError } from '../../../../lib/origin';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser, authErrorResponse } from '../../../../lib/auth';
 import { rateLimit } from '../../../../lib/rate-limit';
@@ -9,6 +10,9 @@ const ACTIVITIES = ['VOCABULARY', 'PRACTICAL_HUB', 'PRONUNCIATION'] as const;
 type Activity = (typeof ACTIVITIES)[number];
 
 export async function POST(req: NextRequest) {
+  const originErr = sameOriginOrError(req);
+  if (originErr) return originErr;
+
   let profile;
   try {
     profile = await requireUser();

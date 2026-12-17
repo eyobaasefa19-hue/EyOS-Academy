@@ -1,3 +1,4 @@
+import { sameOriginOrError } from '../../../../../lib/origin';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../../lib/prisma';
@@ -9,6 +10,9 @@ import { initializeTransaction } from '../../../../../lib/chapa';
 export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const originErr = sameOriginOrError(req);
+  if (originErr) return originErr;
+
   let profile;
   try {
     profile = await requireUser();
