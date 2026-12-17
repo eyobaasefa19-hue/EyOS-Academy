@@ -9,7 +9,8 @@
 }
 
 html {
-  font-family: var(--font-inter), var(--font-ethiopic), system-ui, sans-serif;
+  /* ላቲን፣ ከዚያ Ethiopic (Noto Sans Ethiopic / Nyala)፣ ከዚያ የስርዓቱ ፎንት */
+  font-family: Inter, "Noto Sans Ethiopic", "Nyala", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 body {
