@@ -185,7 +185,10 @@ export default function ProfilePage() {
       try {
         await supabase.auth.signOut();
         if (typeof window !== "undefined") {
-          localStorage.clear();
+          // የEyOS ዳታ ብቻ (progress_ እና notes_) — ሌላ የብሮውዘር ዳታ አይነካም
+          Object.keys(localStorage)
+            .filter((k) => k.startsWith("progress_") || k.startsWith("notes_"))
+            .forEach((k) => localStorage.removeItem(k));
           sessionStorage.clear();
         }
         showToast("በስኬት ወጥተዋል", "success");

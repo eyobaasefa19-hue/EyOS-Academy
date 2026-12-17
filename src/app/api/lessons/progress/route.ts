@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     // ትምህርቱ በ DB ውስጥ መኖሩን ያረጋግጣል (ሽልማቱን ከ client ሳይሆን ከ server ደንብ ብቻ)
     const lesson = await prisma.lesson.findUnique({
       where: { id: lessonId },
-      select: { id: true },
+      select: { id: true, courseId: true, isFreePreview: true },
     });
 
     // ⚠️ ኮርሶች ገና mock data ናቸው (Phase 2: ኮርሶችን ከ DB ማንበብ)።
@@ -47,7 +47,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, persisted: false, rewardGiven: false });
     }
 
-    // TODO (Phase 2): isFreePreview || Enrollment መኖሩን እዚህ ያረጋግጡ (የክፍያ ፍሰት ሲገነባ)።
+    // መዳረሻ፦ ነፃ ቅድመ-እይታ ወይም ምዝገባ ያስፈልጋል
+    if (!lesson.isFreePreview) {
+      const enrolled = await prisma.enrollment.findUnique({
+        where: { userId_courseId: { userId: profile.id, courseId: lesson.courseId } },
+        select: { id: true },
+      });
+      if (!enrolled) {
+        return NextResponse.json(
+          { error: 'ይህንን ትምህርት ለመጨረስ መጀመሪያ ይመዝገቡ።', code: 'NOT_ENROLLED' },
+          { status: 403 }
+        );
+      }
+    }
 
     const progress = await prisma.lessonProgress.upsert({
       where: { userId_lessonId: { userId: profile.id, lessonId } },
