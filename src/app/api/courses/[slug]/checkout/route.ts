@@ -8,7 +8,7 @@ import { initializeTransaction } from '../../../../../lib/chapa';
 
 export const runtime = 'nodejs';
 
-export async function POST(req: NextRequest, { params }: { params: { slug: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   let profile;
   try {
     profile = await requireUser();
@@ -22,7 +22,8 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
   }
 
   // ዋጋው ሁልጊዜ ከ server catalog ነው — ከ client አይቀበልም
-  const entry = CATALOG[params.slug];
+  const { slug } = await params;
+  const entry = CATALOG[slug];
   if (!entry) return NextResponse.json({ error: 'ኮርሱ አልተገኘም' }, { status: 404 });
 
   try {
@@ -56,6 +57,17 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
     });
     if (already) return NextResponse.json({ success: true, enrolled: true });
 
+    // P1-05: ከ1 ሰዓት በላይ የቆዩ PENDING ክፍያዎች ለዚህ ተማሪና ኮርስ → FAILED
+    await prisma.payment.updateMany({
+      where: {
+        userId: profile.id,
+        courseId: course.id,
+        status: 'PENDING',
+        createdAt: { lt: new Date(Date.now() - 60 * 60 * 1000) },
+      },
+      data: { status: 'FAILED' },
+    });
+
     const txRef = `eyos-${randomUUID()}`;
     await prisma.payment.create({
       data: {
@@ -69,17 +81,27 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
     });
 
     const origin = req.nextUrl.origin;
-    const checkoutUrl = await initializeTransaction({
-      amount: entry.price,
-      currency: 'ETB',
-      email: profile.email,
-      firstName: profile.fullName || profile.username || 'Student',
-      lastName: 'EyOS',
-      txRef,
-      returnUrl: `${origin}/api/payments/verify?tx_ref=${encodeURIComponent(txRef)}`,
-      title: 'EyOS Academy',
-      description: entry.title,
-    });
+    let checkoutUrl: string;
+    try {
+      checkoutUrl = await initializeTransaction({
+        amount: entry.price,
+        currency: 'ETB',
+        email: profile.email,
+        firstName: profile.fullName || profile.username || 'Student',
+        lastName: 'EyOS',
+        txRef,
+        returnUrl: `${origin}/api/payments/verify?tx_ref=${encodeURIComponent(txRef)}`,
+        title: 'EyOS Academy',
+        description: entry.title,
+      });
+    } catch (initErr) {
+      // Chapa ካልጀመረ ክፍያው ወዲያው FAILED — PENDING አይቀርም
+      await prisma.payment.updateMany({
+        where: { txRef, status: 'PENDING' },
+        data: { status: 'FAILED' },
+      });
+      throw initErr;
+    }
 
     return NextResponse.json({ success: true, checkoutUrl });
   } catch (error) {
