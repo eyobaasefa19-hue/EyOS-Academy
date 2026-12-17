@@ -64,8 +64,7 @@ const COURSES_DB: Record<string, CourseDetail> = {
     ],
     thumbnail: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=1200&auto=format&fit=crop",
     category: "Mobile Development",
-    price: 1500,
-    discountPrice: 999,
+    price: 999,
     rating: 4.9,
     reviewsCount: 128,
     studentsCount: 1420,
@@ -114,8 +113,7 @@ const COURSES_DB: Record<string, CourseDetail> = {
     ],
     thumbnail: "https://images.unsplash.com/photo-1677442136019-21780efad99a?q=80&w=1200&auto=format&fit=crop",
     category: "Artificial Intelligence",
-    price: 1200,
-    discountPrice: 799,
+    price: 0,
     rating: 4.8,
     reviewsCount: 94,
     studentsCount: 890,
@@ -172,8 +170,7 @@ const COURSES_DB: Record<string, CourseDetail> = {
     ],
     thumbnail: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=1200&auto=format&fit=crop",
     category: "Aviation & Logistics",
-    price: 2000,
-    discountPrice: 1499,
+    price: 1500,
     rating: 5.0,
     reviewsCount: 210,
     studentsCount: 2300,
@@ -450,9 +447,9 @@ export default function CourseDetailPage() {
             <div className="space-y-1">
               <div className="text-xs text-emerald-400 font-semibold mb-2">★ የቅናሽ ጊዜ የተወሰነ ነው</div>
               <div className="flex items-end gap-3">
-                <span className="text-4xl font-black text-white">{course.discountPrice || course.price} ETB</span>
+                <span className="text-4xl font-black text-white">{course.price === 0 ? "ነፃ" : `${course.price === 0 ? "ነፃ" : `${course.price} ETB`}`}</span>
                 {course.discountPrice && (
-                  <span className="text-lg text-gray-500 line-through mb-1">{course.price} ETB</span>
+                  <span className="text-lg text-gray-500 line-through mb-1">{course.price === 0 ? "ነፃ" : `${course.price} ETB`}</span>
                 )}
               </div>
             </div>
@@ -511,7 +508,7 @@ export default function CourseDetailPage() {
 
                 <div className="bg-[#0b0f19] p-5 rounded-2xl border border-gray-800 flex justify-between items-center shadow-inner">
                   <span className="text-sm font-medium text-gray-400">የሚከፈለው መጠን፡</span>
-                  <span className="text-2xl font-black text-emerald-400">{course.discountPrice || course.price} ETB</span>
+                  <span className="text-2xl font-black text-emerald-400">{course.price === 0 ? "ነፃ" : `${course.price === 0 ? "ነፃ" : `${course.price} ETB`}`}</span>
                 </div>
 
                 <div className="space-y-4">

@@ -44,8 +44,7 @@ const MOCK_COURSES: Course[] = [
     description: "በአንድ ስማርት ስልክ ብቻ Flutter እና Supabaseን በመጠቀም የራስህን አፕሊኬሽኖች ገንብተህ Vercel እና Stores ላይ የመልቀቅ ሙሉ ሂደት።",
     thumbnail: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=800&auto=format&fit=crop",
     category: "Web Tech", // 🌟 የተስተካከለ: ከ "Mobile Development" ወደ "Web Tech" ተቀይሯል
-    price: 1500,
-    discountPrice: 999,
+    price: 999,
     rating: 4.9,
     reviewsCount: 128,
     studentsCount: 1420,
@@ -70,8 +69,7 @@ const MOCK_COURSES: Course[] = [
     // 🌟 የተስተካከለው የ AI ፎቶ ሊንክ (Working Thumbnail)
     thumbnail: "https://images.unsplash.com/photo-1677442136019-21780efad99a?w=800&auto=format&fit=crop&q=80",
     category: "Artificial Intelligence",
-    price: 1200,
-    discountPrice: 799,
+    price: 0,
     rating: 4.8,
     reviewsCount: 94,
     studentsCount: 890,
@@ -94,8 +92,7 @@ const MOCK_COURSES: Course[] = [
     description: "የአየር መንገድ Cargo Manifest፣ የ ULD አይነቶች (AKE, PAG, PMC)፣ የአውሮፕላን Weight & Balance፣ የ Hazardous Materials (HAZMAT) ህጎች፣ እና የ GSE (High Loaders, Tug Tractors, Belt Loaders) ደህንነቱ የተጠበቀ ኦፕሬሽን ጥልቅ ሙያዊ ትምህርት።",
     thumbnail: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800&auto=format&fit=crop",
     category: "Aviation & Logistics",
-    price: 2000,
-    discountPrice: 1499,
+    price: 1500,
     rating: 5.0,
     reviewsCount: 210,
     studentsCount: 2300,
@@ -331,11 +328,11 @@ export default function CourseCatalogPage() {
                       <div className="text-right">
                         {course.discountPrice ? (
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs text-gray-500 line-through">{course.price} ETB</span>
+                            <span className="text-xs text-gray-500 line-through">{course.price === 0 ? "ነፃ" : `${course.price} ETB`}</span>
                             <span className="text-sm font-extrabold text-emerald-400">{course.discountPrice} ETB</span>
                           </div>
                         ) : (
-                          <span className="text-sm font-extrabold text-white">{course.price} ETB</span>
+                          <span className="text-sm font-extrabold text-white">{course.price === 0 ? "ነፃ" : `${course.price} ETB`}</span>
                         )}
                       </div>
                     </div>
