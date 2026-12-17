@@ -1,3 +1,4 @@
+import { recordActivity } from '../../../../lib/streak';
 import { sameOriginOrError } from '../../../../lib/origin';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser, authErrorResponse } from '../../../../lib/auth';
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
   // refId = እንቅስቃሴ + UTC ቀን → በቀን አንዴ ብቻ ሽልማት
   const day = new Date().toISOString().slice(0, 10);
   try {
+  await recordActivity(profile.id).catch(() => {});
     const result = await awardXp(profile.id, 'PRACTICE', `${activity}:${day}`);
     return NextResponse.json({ success: true, ...result });
   } catch (error) {
