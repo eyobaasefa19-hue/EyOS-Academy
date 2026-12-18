@@ -46,12 +46,12 @@ export async function GET(req: NextRequest) {
     const expected = CATALOG[slug]?.price;
     const priceOk =
       expected !== undefined &&
-      Math.abs(payment.amount - expected) < 0.01 &&
+      payment.amount === Math.round(expected * 100) &&
       Math.abs(result.amount - expected) < 0.01;
     const currencyOk = result.currency === 'ETB' && payment.currency === 'ETB';
 
     if (!priceOk || !currencyOk) {
-      console.error('Payment mismatch', { txRef, expected, paid: payment.amount, chapa: result.amount, cur: result.currency });
+      console.error('Payment mismatch', { txRef, expected, paid: payment.amount / 100, chapa: result.amount, cur: result.currency });
       await prisma.payment.updateMany({
         where: { id: payment.id, status: 'PENDING' },
         data: { status: 'FAILED' },

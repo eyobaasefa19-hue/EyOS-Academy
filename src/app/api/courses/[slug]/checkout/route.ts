@@ -77,7 +77,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       data: {
         userId: profile.id,
         courseId: course.id,
-        amount: entry.price,
+        amount: Math.round(entry.price * 100), // ሳንቲም
         currency: 'ETB',
         status: 'PENDING',
         txRef,
