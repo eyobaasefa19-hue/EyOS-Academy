@@ -111,7 +111,7 @@ model Payment {
   id        String   @id @default(uuid())
   userId    String
   courseId  String
-  amount    Float
+  amount    Int      // ሳንቲም (ETB × 100) — P1-03
   currency  String   @default("ETB")
   status    String   @default("PENDING") // PENDING, COMPLETED, FAILED
   txRef     String   @unique 

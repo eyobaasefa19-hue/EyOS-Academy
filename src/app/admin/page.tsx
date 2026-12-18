@@ -29,7 +29,7 @@ export default async function AdminDashboardPage({
     _sum: { amount: true },
     where: { status: "COMPLETED" },
   });
-  const totalRevenue = totalRevenueAgg._sum.amount || 0;
+  const totalRevenue = (totalRevenueAgg._sum.amount || 0) / 100; // ሳንቲም → ETB
 
   // የነቁ ተማሪዎች (ቢያንስ አንድ ኮርስ የገዙ)
   const activeStudents = await prisma.userProfile.count({
@@ -224,7 +224,7 @@ export default async function AdminDashboardPage({
                       </div>
                       <span className="truncate max-w-[100px]">{tx.user?.fullName || tx.user?.email || "Unknown User"}</span>
                     </span>
-                    <span className="text-emerald-400 text-sm font-black">+{tx.amount} ETB</span>
+                    <span className="text-emerald-400 text-sm font-black">+{tx.amount / 100} ETB</span>
                   </div>
                   <div className="flex justify-between items-center text-[10px] text-gray-400 font-medium pl-8">
                     <span className="truncate max-w-[120px]">{tx.course?.title || "Unknown Course"}</span>
