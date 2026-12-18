@@ -30,8 +30,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased bg-[#050b14] text-slate-200">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-indigo-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm"
+        >
+          ወደ ዋናው ይዘት ሂድ
+        </a>
         <Navbar />
-        <div className="pt-20 min-h-screen">{children}</div>
+        <main id="main" className="pt-20 min-h-screen">{children}</main>
       </body>
     </html>
   );

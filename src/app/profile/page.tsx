@@ -507,7 +507,7 @@ export default function ProfilePage() {
           <div className="w-full max-w-md rounded-3xl bg-[#0c1322] border border-white/10 p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <h3 className="text-sm font-black text-white uppercase tracking-wider">ፕሮፋይል አስተካክል</h3>
-              <button onClick={() => setIsEditOpen(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setIsEditOpen(false)} aria-label="ዝጋ (Close)" className="text-slate-400 hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
