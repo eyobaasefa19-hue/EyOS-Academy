@@ -330,7 +330,7 @@ export default function CourseDetailPage() {
               </div>
 
               <div className="flex items-center gap-4 pt-2">
-                <img
+                <img onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/cover-default.svg"; }}
                   src={course.instructor.avatar}
                   alt={course.instructor.name}
                   className="w-12 h-12 rounded-full object-cover border-2 border-indigo-500/40"
@@ -345,7 +345,7 @@ export default function CourseDetailPage() {
             {/* Right Video Cover */}
             <div className="hidden lg:block lg:col-span-1">
               <div className="relative rounded-2xl overflow-hidden aspect-video bg-gray-900 border border-gray-700/50 shadow-2xl shadow-indigo-900/20 group cursor-pointer">
-                <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
+                <img onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/cover-default.svg"; }} src={course.thumbnail} alt={course.title} className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                   <div className="w-16 h-16 bg-indigo-600/90 rounded-full flex items-center justify-center text-white shadow-xl shadow-indigo-600/40 backdrop-blur-sm border border-indigo-400/30 group-hover:scale-110 transition-transform">
                     <PlayCircle className="w-8 h-8 ml-1" />
@@ -438,7 +438,7 @@ export default function CourseDetailPage() {
             
             {/* Mobile Video Cover */}
             <div className="lg:hidden relative rounded-2xl overflow-hidden aspect-video bg-gray-900 border border-gray-800 mb-6">
-              <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover opacity-80" />
+              <img onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/cover-default.svg"; }} src={course.thumbnail} alt={course.title} className="w-full h-full object-cover opacity-80" />
               <div className="absolute inset-0 flex items-center justify-center">
                 <PlayCircle className="w-12 h-12 text-white/90 drop-shadow-lg" />
               </div>
