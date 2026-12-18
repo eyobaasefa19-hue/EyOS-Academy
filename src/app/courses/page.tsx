@@ -258,7 +258,7 @@ export default function CourseCatalogPage() {
                 >
                   {/* Thumbnail Header */}
                   <div className="relative h-48 w-full overflow-hidden bg-gray-900">
-                    <img
+                    <img onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/cover-default.svg"; }}
                       src={course.thumbnail}
                       alt={course.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -315,7 +315,7 @@ export default function CourseCatalogPage() {
                     {/* Instructor & Pricing Footer */}
                     <div className="pt-3 flex items-center justify-between gap-2 border-t border-gray-800/80">
                       <div className="flex items-center gap-2">
-                        <img
+                        <img onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/cover-default.svg"; }}
                           src={course.instructor.avatar}
                           alt={course.instructor.name}
                           className="w-7 h-7 rounded-full object-cover border border-indigo-500/30"
