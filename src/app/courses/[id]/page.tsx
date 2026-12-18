@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { 
@@ -243,6 +243,22 @@ export default function CourseDetailPage() {
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
 
+  // ገጹ ሲከፈት ቀድሞ የተመዘገበ ከሆነ «ተመዝግበዋል» ያሳይ
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/user/profile", { method: "GET" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.enrolledCourses?.some((c: { id: string }) => c.id === courseId)) {
+          setIsEnrolled(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId]);
+
   const handleEnroll = async () => {
     setIsEnrolling(true);
     setEnrollMsg(null);
@@ -462,6 +478,14 @@ export default function CourseDetailPage() {
               {isEnrolling ? "በመመዝገብ ላይ..." : isEnrolled ? "✓ ተመዝግበዋል" : "አሁኑኑ ይመዝገቡ (Enroll Now)"}
             </button>
             {enrollMsg && <p className="text-xs text-amber-300 text-center">{enrollMsg}</p>}
+            {isEnrolled && (
+              <Link
+                href="/dashboard"
+                className="block w-full text-center py-3 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-bold text-sm hover:bg-emerald-600/30"
+              >
+                ወደ ዳሽቦርድ ሂድ →
+              </Link>
+            )}
 
             <div className="pt-6 border-t border-gray-800/80 space-y-3">
               <h3 className="text-sm font-bold text-white mb-4">ይህ ኮርስ የሚያካትታቸው፡</h3>
