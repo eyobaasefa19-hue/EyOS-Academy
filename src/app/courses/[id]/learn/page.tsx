@@ -42,7 +42,7 @@ function getYouTubeEmbedUrl(url?: string): string {
   const match = url.match(regExp);
   
   return match && match[2].length === 11
-    ? `https://www.youtube.com/embed/${match[2]}?autoplay=1&rel=0`
+    ? `https://www.youtube-nocookie.com/embed/${match[2]}?autoplay=1&rel=0`
     : url;
 }
 
@@ -423,13 +423,24 @@ export default function CourseLearningPage() {
           {/* Video Player Box */}
           <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-gray-800 shadow-2xl">
             {formattedVideoUrl ? (
+              <>
               <iframe
                 src={formattedVideoUrl}
                 title={activeLesson.title}
                 className="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
+              <a
+                href={`https://www.youtube.com/watch?v=${formattedVideoUrl.split("/embed/")[1]?.split(/[?&]/)[0] ?? ""}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-2 right-2 text-[11px] px-3 py-1.5 rounded-lg bg-black/70 text-indigo-300 hover:text-white"
+              >
+                ቪዲዮው ካልከፈተ በYouTube ላይ ክፈት ↗
+              </a>
+              </>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 text-xs p-6 text-center space-y-2">
                 <span className="text-2xl">📖</span>
