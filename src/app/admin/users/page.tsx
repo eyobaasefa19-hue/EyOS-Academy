@@ -1,0 +1,68 @@
+import { revalidatePath } from "next/cache";
+import { prisma } from "../../../lib/prisma";
+import { requireAdminPage } from "../../../lib/auth";
+
+/** P4-03: ሚና መቀየር (ADMIN / STUDENT)። ራስን ከAdmin ማውረድ አይፈቀድም። */
+async function setRole(formData: FormData) {
+  "use server";
+  const me = await requireAdminPage();
+  const id = String(formData.get("id") ?? "");
+  const role = String(formData.get("role") ?? "");
+  if (!id || (role !== "STUDENT" && role !== "ADMIN")) return;
+  if (id === me.id && role !== "ADMIN") return;
+  await prisma.userProfile.update({ where: { id }, data: { role } });
+  revalidatePath("/admin/users");
+}
+
+export default async function AdminUsersPage() {
+  const me = await requireAdminPage();
+  const users = await prisma.userProfile.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    select: { id: true, email: true, fullName: true, role: true, createdAt: true },
+  });
+
+  return (
+    <main className="max-w-4xl mx-auto px-4 py-8 space-y-6 text-slate-200">
+      <header className="space-y-1">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-400">Admin</p>
+        <h1 className="text-2xl font-black text-white">ተጠቃሚዎችና ሚናዎች</h1>
+        <p className="text-sm text-slate-400">ለመጨረሻዎቹ 100 ተጠቃሚዎች። ራስዎን ከAdmin ማውረድ አይቻልም።</p>
+      </header>
+
+      <div className="bg-[#0c1322] border border-white/10 rounded-2xl overflow-hidden">
+        <ul className="divide-y divide-white/5">
+          {users.map((u) => (
+            <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white truncate">{u.fullName || u.email}</p>
+                <p className="text-xs text-slate-500 truncate">{u.email}</p>
+              </div>
+              <form action={setRole} className="flex items-center gap-2">
+                <input type="hidden" name="id" value={u.id} />
+                <span
+                  className={`text-[10px] font-bold px-2 py-1 rounded-full ${
+                    u.role === "ADMIN" ? "bg-rose-500/15 text-rose-300" : "bg-slate-500/15 text-slate-300"
+                  }`}
+                >
+                  {u.role}
+                </span>
+                {u.id === me.id ? (
+                  <span className="text-xs text-slate-500">(እርስዎ)</span>
+                ) : (
+                  <button
+                    name="role"
+                    value={u.role === "ADMIN" ? "STUDENT" : "ADMIN"}
+                    className="text-xs font-bold px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white"
+                  >
+                    {u.role === "ADMIN" ? "ወደ ተማሪ ቀይር" : "Admin አድርግ"}
+                  </button>
+                )}
+              </form>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </main>
+  );
+}
