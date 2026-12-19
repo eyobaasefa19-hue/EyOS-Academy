@@ -1,0 +1,35 @@
+name: Prisma baseline (manual)
+
+# ✋ ይህ በእጅ ብቻ ይሄዳል (workflow_dispatch)። ዳታቤዙን አይቀይርም፤
+#    ማይግሬሽኑን ብቻ ያመነጫል እና እንደ artifact ያወርዳል።
+
+on:
+  workflow_dispatch:
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+
+      - name: Baseline SQL from schema (no database access)
+        run: npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > baseline.sql
+
+      - name: Drift report (read-only, needs DIRECT_URL secret)
+        if: ${{ secrets.DIRECT_URL != '' }}
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/schema.prisma --script > drift.sql || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisma-sql
+          path: |
+            baseline.sql
+            drift.sql
+          if-no-files-found: warn
