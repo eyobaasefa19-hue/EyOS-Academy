@@ -1,7 +1,6 @@
 name: Prisma baseline (manual)
 
-# ✋ ይህ በእጅ ብቻ ይሄዳል (workflow_dispatch)። ዳታቤዙን አይቀይርም፤
-#    ማይግሬሽኑን ብቻ ያመነጫል እና እንደ artifact ያወርዳል።
+# ✋ በእጅ ብቻ (workflow_dispatch)። ዳታቤዙን አይቀይርም፤ ማይግሬሽኑን ብቻ ያመነጫል።
 
 on:
   workflow_dispatch:
@@ -20,11 +19,15 @@ jobs:
       - name: Baseline SQL from schema (no database access)
         run: npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > baseline.sql
 
-      - name: Drift report (read-only, needs DIRECT_URL secret)
-        if: ${{ secrets.DIRECT_URL != '' }}
+      - name: Drift report (read-only, only if DIRECT_URL secret exists)
         env:
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
-        run: npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/schema.prisma --script > drift.sql || true
+        run: |
+          if [ -n "$DIRECT_URL" ]; then
+            npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/schema.prisma --script > drift.sql || true
+          else
+            echo "DIRECT_URL not set — skipping drift report"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
