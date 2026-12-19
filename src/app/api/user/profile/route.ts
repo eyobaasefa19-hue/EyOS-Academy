@@ -4,7 +4,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../../lib/prisma';
 import { requireUser, authErrorResponse } from '../../../../lib/auth';
 import { levelFromXp } from '../../../../lib/xp';
-import { computeStreak } from '../../../../lib/streak';
+import { computeStreak, dailyGoalPercent } from '../../../../lib/streak';
 
 const profileInclude = {
   enrollments: {
@@ -61,8 +61,8 @@ function buildUserResponse(user: FullProfile, study: { streak: number; todayActi
       ...base,
       username: user.username || user.fullName || user.email.split('@')[0],
       streak: study.streak,
-      // ዕለታዊ ግብ = ዛሬ ቢያንስ አንድ እንቅስቃሴ (100%) ወይም 0%
-      dailyGoalPercent: study.todayActivities > 0 ? 100 : 0,
+      // ዕለታዊ ግብ = ዛሬ ከ DAILY_GOAL እንቅስቃሴዎች ስንቱ ተሠርቷል (%)
+      dailyGoalPercent: dailyGoalPercent(study.todayActivities),
     },
     profile: base,
     stats: {
