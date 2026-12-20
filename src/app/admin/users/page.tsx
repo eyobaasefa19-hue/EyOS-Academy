@@ -1,6 +1,38 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "../../../lib/prisma";
 import { requireAdminPage } from "../../../lib/auth";
+import eyosLingua from "../../../data/eyoslingua.json";
+
+
+/** P2-02: የ Eyob Lingua ትምህርቶችን ወደ Lesson ሠንጠረዥ አስገባ (idempotent)። Admin ብቻ። */
+async function seedLessons() {
+  "use server";
+  await requireAdminPage();
+  const course = await prisma.course.findUnique({ where: { slug: "eyoslingua-lessons" } });
+  if (!course) return;
+  const lessons = (eyosLingua as { lessons: { title: string; level: string; desc: string; grammar: string[]; vocab: unknown[] }[] }).lessons;
+  for (let i = 0; i < lessons.length; i++) {
+    const l = lessons[i];
+    const order = i + 1;
+    const fields = {
+      title: l.title,
+      chapterTitle: l.level || null,
+      duration: null,
+      content: JSON.stringify({ description: l.desc || "", grammar: l.grammar || [], vocab: l.vocab || [] }),
+      videoUrl: null,
+      order,
+      isFreePreview: true,
+      courseId: course.id,
+    };
+    const existing = await prisma.lesson.findFirst({ where: { courseId: course.id, order } });
+    if (existing) {
+      await prisma.lesson.update({ where: { id: existing.id }, data: fields });
+    } else {
+      await prisma.lesson.create({ data: fields });
+    }
+  }
+  revalidatePath("/admin/users");
+}
 
 /** P4-03: ሚና መቀየር (ADMIN / STUDENT)። ራስን ከAdmin ማውረድ አይፈቀድም። */
 async function setRole(formData: FormData) {
@@ -28,6 +60,11 @@ export default async function AdminUsersPage() {
         <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-400">Admin</p>
         <h1 className="text-2xl font-black text-white">ተጠቃሚዎችና ሚናዎች</h1>
         <p className="text-sm text-slate-400">ለመጨረሻዎቹ 100 ተጠቃሚዎች። ራስዎን ከAdmin ማውረድ አይቻልም።</p>
+        <form action={seedLessons} className="pt-3">
+          <button className="text-xs font-bold px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
+            📚 83 የ«Everyday English» ትምህርቶችን ወደ DB አስገባ
+          </button>
+        </form>
       </header>
 
       <div className="bg-[#0c1322] border border-white/10 rounded-2xl overflow-hidden">
