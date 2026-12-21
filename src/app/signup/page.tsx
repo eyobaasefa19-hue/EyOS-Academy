@@ -55,102 +55,60 @@ export default function SignUp() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#050b14] px-4 relative overflow-hidden">
-      {/* Ambient Background Glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#060a14] px-4 py-16 text-slate-200">
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-[130px]" />
+      <div className="pointer-events-none absolute bottom-0 right-0 h-[24rem] w-[24rem] rounded-full bg-fuchsia-600/10 blur-[120px]" />
 
-      <div className="w-full max-w-md bg-[#0f172a]/80 backdrop-blur-xl border border-gray-800 p-8 rounded-3xl shadow-2xl z-10">
-        
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">
-            EyOS Academy
-          </h2>
-          <p className="text-gray-400 text-sm">አዲስ አካውንት በመክፈት ትምህርትዎን ይጀምሩ</p>
+      <div className="relative z-10 w-full max-w-md">
+        <div className="mb-8 flex flex-col items-center gap-3 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white shadow-xl shadow-indigo-500/30">
+            <svg className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
+          </span>
+          <h1 className="text-2xl font-black tracking-tight text-white">EyOS Academy</h1>
+          <p className="max-w-xs text-sm leading-relaxed text-slate-400">አዲስ አካውንት ይፍጠሩ እና ዛሬውኑ መማር ይጀምሩ</p>
         </div>
-        
-        <form onSubmit={handleSignUp} className="space-y-5">
-          {/* Email Input */}
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-gray-300">ኢሜይል (Email)</label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <Mail className="h-5 w-5 text-gray-500 group-focus-within:text-blue-400 transition-colors" />
-              </div>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="example@gmail.com"
-                className="w-full pl-11 pr-4 py-3 bg-[#050b14]/50 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
-                required
-              />
-            </div>
-          </div>
 
-          {/* Password Input */}
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-gray-300">የይለፍ ቃል (Password)</label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <Lock className="h-5 w-5 text-gray-500 group-focus-within:text-blue-400 transition-colors" />
+        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-8">
+          <form onSubmit={handleSignUp} className="space-y-5">
+            <div className="space-y-2">
+              <label className="block text-xs font-semibold text-slate-300">ኢሜይል (Email)</label>
+              <div className="group relative">
+                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-500 transition-colors group-focus-within:text-indigo-300"><Mail className="h-4 w-4" /></span>
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@gmail.com" className="w-full rounded-2xl border border-white/10 bg-black/30 py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-slate-600 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/60" required />
               </div>
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="ቢያንስ 6 ፊደላት/ቁጥሮች"
-                className="w-full pl-11 pr-12 py-3 bg-[#050b14]/50 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 hover:text-gray-300 transition-colors focus:outline-none"
-              >
-                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-              </button>
             </div>
-          </div>
-          
-          {/* Messages */}
-          {errorMsg && (
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm animate-fade-in">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <p className="leading-tight">{errorMsg}</p>
+            <div className="space-y-2">
+              <label className="block text-xs font-semibold text-slate-300">የይለፍ ቃል (Password)</label>
+              <div className="group relative">
+                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-500 transition-colors group-focus-within:text-indigo-300"><Lock className="h-4 w-4" /></span>
+                <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="ቢያንስ 6 ፊደላት/ቁጥሮች" className="w-full rounded-2xl border border-white/10 bg-black/30 py-3.5 pl-11 pr-12 text-sm text-white placeholder:text-slate-600 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/60" required />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "ይለፍ ቃሉን ደብቅ" : "ይለፍ ቃሉን አሳይ"} className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-500 transition-colors hover:text-slate-200">
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+              </div>
+            </div>
+            {errorMsg && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-rose-400/25 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-200">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>{errorMsg}</p>
             </div>
           )}
           {successMsg && (
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm animate-fade-in">
-              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-              <p className="leading-tight">{successMsg}</p>
+            <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-3.5 text-xs leading-relaxed text-emerald-200">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>{successMsg}</p>
             </div>
           )}
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition-all shadow-lg shadow-blue-600/25 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span>በመመዝገብ ላይ...</span>
-              </>
-            ) : (
-              "ይመዝገቡ (Sign Up)"
-            )}
-          </button>
-        </form>
-
-        <div className="mt-8 pt-6 border-t border-gray-800 text-center">
-          <p className="text-sm text-gray-400">
+            <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-all hover:from-indigo-500 hover:to-fuchsia-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60">
+              {loading ? (<><Loader2 className="h-4 w-4 animate-spin" /><span>በመመዝገብ ላይ...</span></>) : "ይመዝገቡ"}
+            </button>
+          </form>
+          <p className="mt-7 border-t border-white/10 pt-6 text-center text-xs text-slate-400">
             አካውንት አለዎት?{" "}
-            <Link href="/login" className="text-blue-400 font-semibold hover:text-blue-300 hover:underline transition-all">
-              ወደ አካውንትዎ ይግቡ
-            </Link>
+            <Link href="/login" className="font-bold text-indigo-300 hover:text-white">ይግቡ</Link>
           </p>
         </div>
+        <p className="mt-6 text-center text-[11px] text-slate-500">© {new Date().getFullYear()} EyOS Academy</p>
       </div>
     </div>
   );
