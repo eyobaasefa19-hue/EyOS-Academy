@@ -35,6 +35,7 @@ interface CourseItem {
   title: string;
   category: string;
   totalLessons: number;
+  completedLessons?: number;
   progressPercent: number;
   resumeOrder?: number | null;
 }
@@ -117,6 +118,7 @@ export default function ProDashboard() {
                 title: c.title,
                 category: "",
                 totalLessons: c.totalLessons || 0,
+                completedLessons: c.completedLessons || 0,
                 progressPercent: c.progressPercentage || 0,
                 resumeOrder: c.resumeOrder ?? null,
               }))
@@ -307,11 +309,16 @@ export default function ProDashboard() {
               <div key={course.id} className="bg-[#0c1322]/80 hover:bg-[#111a2e] backdrop-blur-md transition-all duration-300 border border-white/10 hover:border-indigo-500/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 group shadow-lg">
                 <div className="flex-1 w-full">
                   <span className="text-[10px] text-indigo-400 font-extrabold uppercase tracking-widest mb-1 block">
-                    {course.category}
+                    {course.category || "ኮርስ"}
                   </span>
-                  <h3 className="text-sm sm:text-base font-bold text-white mb-3 group-hover:text-indigo-200 transition-colors">
+                  <h3 className="text-sm sm:text-base font-bold text-white mb-2 group-hover:text-indigo-200 transition-colors">
                     {course.title}
                   </h3>
+                  <p className="text-xs text-slate-400 mb-3">
+                    {course.totalLessons > 0
+                      ? `${course.completedLessons ?? 0} ከ ${course.totalLessons} ትምህርቶች`
+                      : "ትምህርቶቹ በቅርቡ ይጨመራሉ"}
+                  </p>
                   <div className="flex items-center gap-3">
                      <div className="flex-1 bg-slate-900 h-2.5 rounded-full overflow-hidden border border-white/10">
                        <div 
@@ -324,6 +331,7 @@ export default function ProDashboard() {
                      <span className="text-xs text-emerald-400 font-black shrink-0">{course.progressPercent}%</span>
                   </div>
                 </div>
+                {course.totalLessons > 0 ? (
                 <Link
                   href={course.id.startsWith("eyoslingua-") ? `/library/${course.id}${course.resumeOrder ? `#lesson-${course.resumeOrder}` : ""}` : LEARN_READY.includes(course.id) ? `/courses/${course.id}/learn` : `/courses/${course.id}`}
                   className="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold px-6 py-3 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.3)] hover:shadow-[0_0_25px_rgba(79,70,229,0.5)] transition-all text-center shrink-0 flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
@@ -331,6 +339,11 @@ export default function ProDashboard() {
                   <PlayCircle className="w-4 h-4" />
                   ቀጥል (Resume)
                 </Link>
+                ) : (
+                  <span className="w-full sm:w-auto text-xs font-bold px-6 py-3 rounded-xl border border-white/10 text-slate-500 text-center shrink-0 cursor-not-allowed">
+                    በቅርቡ ይገኛል
+                  </span>
+                )}
               </div>
             ))}
           </div>
