@@ -3,6 +3,9 @@ import content from "../../../data/eyoslingua.json";
 import EnrollButton from "./EnrollButton";
 import Reveal from "./Reveal";
 import VocabSearch from "./VocabSearch";
+import LessonDoneButton from "./LessonDoneButton";
+import { getCurrentProfile } from "../../../lib/auth";
+import { prisma } from "../../../lib/prisma";
 
 type Unit = { title: string; level: string; am: string; explain: string; example: string; question: string; answer: string; options: string[] };
 type Word = { word: string; meaning: string; pos: string; level: string; category: string; example: string };
@@ -20,6 +23,21 @@ const groupBy = <T extends { level: string }>(items: T[]) =>
     return acc;
   }, {});
 
+
+type VocabRow = { word?: string; meaning?: string; example?: string };
+function parseLessonContent(raw: string | null) {
+  try {
+    const o = JSON.parse(raw || "{}");
+    return {
+      description: typeof o.description === "string" ? o.description : "",
+      grammar: Array.isArray(o.grammar) ? (o.grammar as string[]) : [],
+      vocab: Array.isArray(o.vocab) ? (o.vocab as VocabRow[]) : [],
+    };
+  } catch {
+    return { description: "", grammar: [] as string[], vocab: [] as VocabRow[] };
+  }
+}
+
 export default async function LibraryCoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const meta = META[slug];
@@ -28,6 +46,28 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
   const grammar = content.grammar as Unit[];
   const vocab = content.vocab as Word[];
   const lessons = content.lessons as Lesson[];
+
+  // P2-03: «Everyday English» ትምህርቶች ከDB + የአሁኑ ተጠቃሚ ሂደት
+  let dbLessons: { id: string; title: string; chapterTitle: string | null; order: number; content: string | null }[] = [];
+  const doneIds = new Set<string>();
+  if (slug === "eyoslingua-lessons") {
+    const course = await prisma.course.findUnique({ where: { slug }, select: { id: true } });
+    if (course) {
+      dbLessons = await prisma.lesson.findMany({
+        where: { courseId: course.id },
+        orderBy: { order: "asc" },
+        select: { id: true, title: true, chapterTitle: true, order: true, content: true },
+      });
+      const me = await getCurrentProfile();
+      if (me && dbLessons.length) {
+        const rows = await prisma.lessonProgress.findMany({
+          where: { userId: me.id, isCompleted: true, lessonId: { in: dbLessons.map((l) => l.id) } },
+          select: { lessonId: true },
+        });
+        rows.forEach((r) => doneIds.add(r.lessonId));
+      }
+    }
+  }
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-8 space-y-8 text-slate-200">
@@ -63,20 +103,28 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
 
       {slug === "eyoslingua-vocabulary" && <VocabSearch words={vocab} />}
 
-      {slug === "eyoslingua-lessons" &&
-        Object.entries(groupBy(lessons)).map(([level, items]) => (
-          <section key={level} className="space-y-4">
-            <h2 className="text-sm font-black uppercase tracking-wider text-indigo-400">{level} · {items.length} ክፍሎች</h2>
-            {items.map((l, i) => (
-              <article key={`${l.id}-${i}`} className="bg-[#0c1322] border border-white/10 rounded-2xl p-5 space-y-3">
-                <h3 className="font-bold text-white">{l.title}</h3>
-                {l.desc && <p className="text-sm text-slate-400">{l.desc}</p>}
-                {l.grammar.map((g, j) => (
+      {slug === "eyoslingua-lessons" && (
+        <section className="space-y-4">
+          {dbLessons.length === 0 && (
+            <p className="text-sm text-slate-400">ትምህርቶቹ እየተጫኑ ነው… ካልታዩ ገጹን ዳግም ይክፈቱ።</p>
+          )}
+          {dbLessons.map((l) => {
+            const c = parseLessonContent(l.content);
+            return (
+              <article key={l.id} className="bg-[#0c1322] border border-white/10 rounded-2xl p-5 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-bold text-white">{l.order}. {l.title}</h3>
+                  {l.chapterTitle && (
+                    <span className="text-[10px] px-2 py-1 rounded-full bg-indigo-500/15 text-indigo-300 font-bold">{l.chapterTitle}</span>
+                  )}
+                </div>
+                {c.description && <p className="text-sm text-slate-400">{c.description}</p>}
+                {c.grammar.map((g, j) => (
                   <p key={j} className="text-xs text-slate-300 bg-black/30 rounded-lg p-2">{g}</p>
                 ))}
-                {l.vocab.length > 0 && (
+                {c.vocab.length > 0 && (
                   <ul className="divide-y divide-white/5">
-                    {l.vocab.map((v, j) => (
+                    {c.vocab.map((v, j) => (
                       <li key={j} className="py-2 text-sm">
                         <span className="text-white font-semibold">{v.word}</span>
                         <span className="text-emerald-300"> — {v.meaning}</span>
@@ -85,10 +133,12 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
                     ))}
                   </ul>
                 )}
+                <LessonDoneButton lessonId={l.id} initialDone={doneIds.has(l.id)} />
               </article>
-            ))}
-          </section>
-        ))}
+            );
+          })}
+        </section>
+      )}
     </main>
   );
 }
