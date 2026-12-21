@@ -110,47 +110,46 @@ export default function Navbar() {
   };
 
   const isActive = (path: string) => pathname === path;
+  const initial = (user?.email?.charAt(0) || "E").toUpperCase();
+
+  const go = (path: string, e?: React.MouseEvent) => {
+    setIsMobileMenuOpen(false);
+    if (path === '/dashboard' && e) handleDashboardNavigation(e);
+    else router.push(path);
+  };
 
   return (
     <>
-      {/* 1. TOP NAVBAR FOR DESKTOP & TABLETS */}
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-[#050b14]/90 backdrop-blur-2xl px-4 py-3 sm:px-6 select-none">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          
-          {/* Logo Section */}
-          <div 
-            onClick={() => router.push('/')} 
-            className="flex items-center space-x-2 shrink-0 cursor-pointer active:scale-95 transition-transform"
-          >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-[0_0_15px_rgba(99,102,241,0.4)]">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-lg sm:text-xl font-black tracking-wider bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">EyOS</span>
-            </div>
-            <span className="text-[10px] font-bold bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 px-2 py-0.5 rounded-full">Academy</span>
-          </div>
-          
-          {/* Desktop Navigation Links */}
+      {/* ─── TOP BAR ─── */}
+      <nav className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#060a14]/80 backdrop-blur-2xl select-none">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          {/* Logo */}
+          <button onClick={() => router.push('/')} className="flex shrink-0 items-center gap-2.5 active:scale-95 transition-transform">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 shadow-lg shadow-indigo-500/30">
+              <Sparkles className="h-4 w-4 text-white" />
+            </span>
+            <span className="text-lg font-black tracking-wide bg-gradient-to-r from-sky-300 via-indigo-300 to-fuchsia-300 bg-clip-text text-transparent">EyOS</span>
+            <span className="hidden rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold text-indigo-300 sm:inline-block">Academy</span>
+          </button>
+
+          {/* Desktop links */}
           {user && (
-            <div className="hidden md:flex items-center space-x-1.5 bg-slate-900/80 border border-white/10 p-1.5 rounded-2xl">
+            <div className="hidden items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1 md:flex">
               {visibleLinks.map((link) => {
                 const Icon = link.icon;
                 const active = isActive(link.path);
                 return (
                   <button
                     key={link.path}
-                    onClick={(e) => {
-                      if (link.path === '/dashboard') handleDashboardNavigation(e);
-                      else router.push(link.path);
-                    }}
-                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                      active 
-                        ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-600/30' 
-                        : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    onClick={(e) => go(link.path, e)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white shadow-md shadow-indigo-600/25'
+                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="h-4 w-4" />
                     <span>{link.name}</span>
                   </button>
                 );
@@ -158,90 +157,90 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Dynamic Auth Buttons */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Auth area */}
+          <div className="flex items-center gap-2">
             {user ? (
               <>
-                <button 
-                  onClick={handleSignOut}
-                  className="bg-slate-900 hover:bg-rose-500/10 border border-white/10 hover:border-rose-500/30 text-slate-300 hover:text-rose-400 text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer"
-                  style={{ touchAction: 'manipulation' }}
+                <span
+                  title={user.email ?? ''}
+                  className="hidden h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/30 to-fuchsia-500/30 border border-white/10 text-xs font-black text-white sm:flex"
                 >
-                  <LogOut className="w-3.5 h-3.5 text-rose-400" />
-                  <span className="hidden sm:inline">Sign Out</span>
-                  <span className="sm:hidden text-[11px]">Exit</span>
+                  {initial}
+                </span>
+                <button
+                  onClick={handleSignOut}
+                  className="hidden items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-slate-300 transition-all hover:border-rose-400/30 hover:bg-rose-500/10 hover:text-rose-300 sm:flex"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>ውጣ</span>
                 </button>
-
                 <button
                   onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  className="md:hidden p-2 text-slate-300 hover:text-white bg-slate-900 border border-white/10 rounded-xl"
-                  aria-label="Toggle Menu"
+                  className="rounded-xl border border-white/10 bg-white/[0.03] p-2 text-slate-300 hover:text-white md:hidden"
+                  aria-label="ምናሌ"
                 >
-                  {isMobileMenuOpen ? <X className="w-4 h-4 text-rose-400" /> : <Menu className="w-4 h-4" />}
+                  {isMobileMenuOpen ? <X className="h-4 w-4 text-rose-300" /> : <Menu className="h-4 w-4" />}
                 </button>
               </>
             ) : (
-              <button 
+              <button
                 onClick={() => router.push('/signup')}
-                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-lg active:scale-95 cursor-pointer"
-                style={{ touchAction: 'manipulation' }}
+                className="rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-fuchsia-500 active:scale-95"
               >
-                Get Started 🚀
+                ይጀምሩ 🚀
               </button>
             )}
           </div>
-
         </div>
 
-        {/* Mobile Dropdown Menu (Top) */}
+        {/* Mobile dropdown */}
         {user && isMobileMenuOpen && (
-          <div className="md:hidden mt-3 border-t border-white/10 pt-3 pb-2 space-y-1 bg-[#090d16] rounded-b-2xl animate-in slide-in-from-top-2">
+          <div className="space-y-1 border-t border-white/10 bg-[#070c17]/95 px-4 pb-4 pt-3 backdrop-blur-2xl md:hidden">
             {visibleLinks.map((link) => {
               const Icon = link.icon;
               const active = isActive(link.path);
               return (
                 <button
                   key={link.path}
-                  onClick={(e) => {
-                    setIsMobileMenuOpen(false);
-                    if (link.path === '/dashboard') handleDashboardNavigation(e);
-                    else router.push(link.path);
-                  }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                    active 
-                      ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30' 
-                      : 'text-slate-300 hover:bg-white/5'
+                  onClick={(e) => go(link.path, e)}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                    active ? 'border border-indigo-400/30 bg-indigo-500/15 text-indigo-200' : 'text-slate-300 hover:bg-white/5'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${active ? 'text-indigo-400' : 'text-slate-400'}`} />
+                  <Icon className={`h-4 w-4 ${active ? 'text-indigo-300' : 'text-slate-400'}`} />
                   <span>{link.name}</span>
                 </button>
               );
             })}
+            <button
+              onClick={handleSignOut}
+              className="mt-2 flex w-full items-center gap-3 rounded-xl border border-rose-400/20 bg-rose-500/10 px-3 py-2.5 text-sm font-semibold text-rose-200"
+            >
+              <LogOut className="h-4 w-4" /> ውጣ
+            </button>
           </div>
         )}
       </nav>
 
-      {/* 2. MOBILE BOTTOM NAVIGATION BAR (ለስልክ ተጠቃሚዎች) */}
+      {/* ─── MOBILE BOTTOM BAR (ብቸኛው የታች ናቭ) ─── */}
       {user && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#050b14]/95 backdrop-blur-2xl border-t border-white/10 px-4 py-2">
-          <div className="flex items-center justify-around max-w-md mx-auto">
+        <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+          <div className="mx-auto flex max-w-md items-center justify-around rounded-2xl border border-white/10 bg-[#0a0f1d]/95 px-2 py-2 shadow-2xl shadow-black/50 backdrop-blur-2xl">
             {visibleLinks.map((link) => {
               const Icon = link.icon;
               const active = isActive(link.path);
               return (
                 <button
                   key={link.path}
-                  onClick={(e) => {
-                    if (link.path === '/dashboard') handleDashboardNavigation(e);
-                    else router.push(link.path);
-                  }}
-                  className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all ${
-                    active ? 'text-indigo-400 font-bold scale-105' : 'text-slate-500 hover:text-slate-300'
+                  onClick={(e) => go(link.path, e)}
+                  className={`flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 transition-all ${
+                    active ? 'text-indigo-300' : 'text-slate-500 hover:text-slate-300'
                   }`}
                 >
-                  <Icon className={`w-5 h-5 ${active ? 'text-indigo-400' : 'text-slate-400'}`} />
-                  <span className="text-[10px] tracking-tight">{link.name}</span>
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${active ? 'bg-indigo-500/20' : ''}`}>
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="text-[10px] font-semibold tracking-tight">{link.name}</span>
                 </button>
               );
             })}

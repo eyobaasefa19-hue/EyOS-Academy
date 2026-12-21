@@ -353,29 +353,6 @@ export default function ProDashboard() {
         </div>
       </main>
 
-      {/* ─── MOBILE BOTTOM NAV ─── */}
-      <nav className="fixed bottom-0 inset-x-0 md:hidden z-50 border-t border-white/10 bg-[#0a0f1d]/95 backdrop-blur-2xl px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex justify-around items-center max-w-md mx-auto">
-          <Link href="/dashboard" className="flex flex-col items-center gap-1 text-indigo-300">
-            <LayoutDashboard className="w-5 h-5" />
-            <span className="text-[10px] font-semibold">Dashboard</span>
-          </Link>
-          <Link href="/courses" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
-            <BookOpen className="w-5 h-5" />
-            <span className="text-[10px] font-medium">Courses</span>
-          </Link>
-          <Link href="/profile" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
-            <User className="w-5 h-5" />
-            <span className="text-[10px] font-medium">Profile</span>
-          </Link>
-          {isAdmin && (
-            <Link href="/admin" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
-              <ShieldAlert className="w-5 h-5" />
-              <span className="text-[10px] font-medium">Admin</span>
-            </Link>
-          )}
-        </div>
-      </nav>
     </div>
   );
 }
