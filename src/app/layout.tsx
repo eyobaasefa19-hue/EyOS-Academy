@@ -1,5 +1,6 @@
 import './globals.css';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import type { Metadata, Viewport } from 'next';
 
 // ፎንቶች ከስርዓቱ ይመጣሉ (Android ላይ Noto Sans Ethiopic አለ) — ከ Google build-time ጥገኝነት ነጻ
@@ -38,6 +39,7 @@ export default function RootLayout({
         </a>
         <Navbar />
         <main id="main" className="pt-20 min-h-screen">{children}</main>
+        <Footer />
       </body>
     </html>
   );
