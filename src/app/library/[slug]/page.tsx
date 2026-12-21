@@ -9,20 +9,12 @@ import { prisma } from "../../../lib/prisma";
 
 type Unit = { title: string; level: string; am: string; explain: string; example: string; question: string; answer: string; options: string[] };
 type Word = { word: string; meaning: string; pos: string; level: string; category: string; example: string };
-type Lesson = { id: string; title: string; level: string; desc: string; pill: string; vocab: { word: string; meaning: string; example: string }[]; grammar: string[] };
 
 const META: Record<string, { title: string; subtitle: string }> = {
   "eyoslingua-grammar": { title: "English Grammar Essentials", subtitle: "33 የሰዋስው ክፍሎች" },
   "eyoslingua-vocabulary": { title: "Core English Vocabulary Builder", subtitle: "90 አስፈላጊ ቃላት" },
   "eyoslingua-lessons": { title: "Everyday English Lessons", subtitle: "83 የትምህርት ክፍሎች" },
 };
-
-const groupBy = <T extends { level: string }>(items: T[]) =>
-  items.reduce<Record<string, T[]>>((acc, it) => {
-    (acc[it.level || "Other"] ||= []).push(it);
-    return acc;
-  }, {});
-
 
 type VocabRow = { word?: string; meaning?: string; example?: string };
 function parseLessonContent(raw: string | null) {
@@ -45,9 +37,8 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
 
   const grammar = content.grammar as Unit[];
   const vocab = content.vocab as Word[];
-  const lessons = content.lessons as Lesson[];
 
-  // P2-03: «Everyday English» ትምህርቶች ከDB + የአሁኑ ተጠቃሚ ሂደት
+  // «Everyday English» ትምህርቶች ከDB + የአሁኑ ተጠቃሚ ሂደት
   let dbLessons: { id: string; title: string; chapterTitle: string | null; order: number; content: string | null }[] = [];
   const doneIds = new Set<string>();
   if (slug === "eyoslingua-lessons") {
@@ -70,28 +61,45 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
   }
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8 space-y-8 text-slate-200">
-      <header className="space-y-3">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-400">English Lessons</span>
-        <h1 className="text-2xl md:text-3xl font-black text-white">{meta.title}</h1>
-        <p className="text-sm text-slate-400">{meta.subtitle}</p>
-        <EnrollButton slug={slug} />
-        <p className="text-xs text-slate-500">ምክር፦ እያንዳንዱን ክፍል አንብብ፣ ጥያቄውን ራስህ ለመመለስ ሞክር፣ ከዚያ «መልሱን አሳይ» ጠቅ አድርግ።</p>
+    <main className="relative mx-auto max-w-4xl space-y-8 overflow-hidden px-4 pb-20 pt-24 text-slate-200 sm:px-6">
+      <div className="pointer-events-none absolute -top-40 -left-40 h-[26rem] w-[26rem] rounded-full bg-indigo-600/15 blur-[120px]" />
+      <div className="pointer-events-none absolute top-1/2 -right-40 h-[22rem] w-[22rem] rounded-full bg-fuchsia-600/10 blur-[120px]" />
+
+      {/* ─── HEADER ─── */}
+      <header className="relative space-y-5 rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 shadow-2xl backdrop-blur-2xl sm:p-8">
+        <a href="/courses" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-300 hover:text-white">← ኮርሶች</a>
+        <div className="space-y-2">
+          <span className="inline-block rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-indigo-200">
+            English Lessons
+          </span>
+          <h1 className="text-2xl font-black tracking-tight text-white md:text-3xl">{meta.title}</h1>
+          <p className="text-sm text-slate-400">{meta.subtitle}</p>
+        </div>
+        <div><EnrollButton slug={slug} /></div>
+        <p className="rounded-2xl border border-white/5 bg-black/30 p-4 text-xs leading-relaxed text-slate-400">
+          💡 ምክር፦ እያንዳንዱን ክፍል አንብብ፣ ጥያቄውን ራስህ ለመመለስ ሞክር፣ ከዚያ «መልሱን አሳይ» ጠቅ አድርግ።
+        </p>
       </header>
 
+      {/* ─── GRAMMAR ─── */}
       {slug === "eyoslingua-grammar" &&
         grammar.map((u, i) => (
-          <section key={i} className="bg-[#0c1322] border border-white/10 rounded-2xl p-5 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-bold text-white">{i + 1}. {u.title}</h2>
-              <span className="text-[10px] px-2 py-1 rounded-full bg-indigo-500/15 text-indigo-300 font-bold">{u.level}</span>
+          <section key={i} className="space-y-4 rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-indigo-400/30">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-sm font-black text-white">
+                  {i + 1}
+                </span>
+                <h2 className="font-bold text-white">{u.title}</h2>
+              </div>
+              <span className="shrink-0 rounded-full bg-indigo-500/15 px-2.5 py-1 text-[10px] font-bold text-indigo-200">{u.level}</span>
             </div>
             <p className="text-sm text-slate-300">{u.am}</p>
-            <p className="text-sm text-slate-400">{u.explain}</p>
-            <p className="text-sm italic text-emerald-300">{u.example}</p>
-            <div className="bg-black/30 rounded-xl p-3 space-y-2">
+            <p className="text-sm leading-relaxed text-slate-400">{u.explain}</p>
+            <p className="rounded-xl border-l-2 border-emerald-400 bg-emerald-500/5 px-4 py-3 text-sm italic text-emerald-300">{u.example}</p>
+            <div className="space-y-3 rounded-2xl bg-black/30 p-4">
               <p className="text-sm font-semibold text-white">ጥያቄ፦ {u.question}</p>
-              <ul className="text-xs text-slate-400 list-disc pl-5">
+              <ul className="list-disc space-y-1 pl-5 text-xs text-slate-400">
                 {u.options.map((o) => (
                   <li key={o}>{o}</li>
                 ))}
@@ -101,39 +109,61 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
           </section>
         ))}
 
+      {/* ─── VOCABULARY ─── */}
       {slug === "eyoslingua-vocabulary" && <VocabSearch words={vocab} />}
 
+      {/* ─── EVERYDAY LESSONS (ከDB) ─── */}
       {slug === "eyoslingua-lessons" && (
-        <section className="space-y-4">
+        <section className="space-y-5">
           {dbLessons.length === 0 && (
-            <p className="text-sm text-slate-400">ትምህርቶቹ እየተጫኑ ነው… ካልታዩ ገጹን ዳግም ይክፈቱ።</p>
+            <p className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-slate-400">
+              ትምህርቶቹ እየተጫኑ ነው… ካልታዩ ገጹን ዳግም ይክፈቱ።
+            </p>
           )}
           {dbLessons.map((l) => {
             const c = parseLessonContent(l.content);
+            const done = doneIds.has(l.id);
             return (
-              <article key={l.id} id={`lesson-${l.order}`} className="scroll-mt-24 bg-[#0c1322] border border-white/10 rounded-2xl p-5 space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-bold text-white">{l.order}. {l.title}</h3>
+              <article
+                key={l.id}
+                id={`lesson-${l.order}`}
+                className={`scroll-mt-28 space-y-4 rounded-3xl border p-6 transition ${
+                  done ? "border-emerald-400/25 bg-emerald-500/[0.04]" : "border-white/10 bg-white/[0.03] hover:border-indigo-400/30"
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black text-white ${done ? "bg-emerald-500" : "bg-gradient-to-br from-indigo-500 to-fuchsia-500"}`}>
+                      {l.order}
+                    </span>
+                    <h3 className="font-bold text-white">{l.title}</h3>
+                  </div>
                   {l.chapterTitle && (
-                    <span className="text-[10px] px-2 py-1 rounded-full bg-indigo-500/15 text-indigo-300 font-bold">{l.chapterTitle}</span>
+                    <span className="shrink-0 rounded-full bg-indigo-500/15 px-2.5 py-1 text-[10px] font-bold text-indigo-200">{l.chapterTitle}</span>
                   )}
                 </div>
-                {c.description && <p className="text-sm text-slate-400">{c.description}</p>}
+
+                {c.description && <p className="text-sm leading-relaxed text-slate-400">{c.description}</p>}
+
                 {c.grammar.map((g, j) => (
-                  <p key={j} className="text-xs text-slate-300 bg-black/30 rounded-lg p-2">{g}</p>
+                  <p key={j} className="rounded-xl bg-black/30 p-3 text-xs leading-relaxed text-slate-300">{g}</p>
                 ))}
+
                 {c.vocab.length > 0 && (
-                  <ul className="divide-y divide-white/5">
+                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {c.vocab.map((v, j) => (
-                      <li key={j} className="py-2 text-sm">
-                        <span className="text-white font-semibold">{v.word}</span>
-                        <span className="text-emerald-300"> — {v.meaning}</span>
-                        {v.example && <span className="block text-xs text-slate-500">{v.example}</span>}
+                      <li key={j} className="rounded-xl border border-white/5 bg-black/20 p-3">
+                        <p className="text-sm">
+                          <span className="font-semibold text-white">{v.word}</span>
+                          <span className="text-emerald-300"> — {v.meaning}</span>
+                        </p>
+                        {v.example && <p className="mt-1 text-xs text-slate-500">{v.example}</p>}
                       </li>
                     ))}
                   </ul>
                 )}
-                <LessonDoneButton lessonId={l.id} initialDone={doneIds.has(l.id)} />
+
+                <LessonDoneButton lessonId={l.id} initialDone={done} />
               </article>
             );
           })}
