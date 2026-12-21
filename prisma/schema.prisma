@@ -153,3 +153,12 @@ model StudyLog {
   @@unique([userId, day])
   @@index([userId])
 }
+
+// P1-06: የጥያቄ ገደብ በዳታቤዝ (serverless instances መካከል የሚጋራ)
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

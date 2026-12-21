@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 2. Rate limit: በደቂቃ 10 መልእክት
-  const rl = rateLimit(`chat:${profile.id}`, 10, 60_000);
+  const rl = await rateLimit(`chat:${profile.id}`, 10, 60_000);
   if (!rl.ok) {
     return NextResponse.json(
       { error: 'ብዙ መልእክት በፍጥነት ልከዋል፤ እባክዎ ትንሽ ቆይተው ይሞክሩ።' },

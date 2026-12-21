@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     return authErrorResponse(e);
   }
 
-  const rl = rateLimit(`progress:${profile.id}`, 30, 60_000);
+  const rl = await rateLimit(`progress:${profile.id}`, 30, 60_000);
   if (!rl.ok) {
     return NextResponse.json(
       { error: 'ብዙ ጥያቄ ልከዋል፤ እባክዎ ቆይተው ይሞክሩ።' },

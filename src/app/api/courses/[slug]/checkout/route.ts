@@ -20,7 +20,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     return authErrorResponse(e);
   }
 
-  const rl = rateLimit(`checkout:${profile.id}`, 10, 60_000);
+  const rl = await rateLimit(`checkout:${profile.id}`, 10, 60_000);
   if (!rl.ok) {
     return NextResponse.json({ error: 'ብዙ ጥያቄ ልከዋል፤ እባክዎ ቆይተው ይሞክሩ።' }, { status: 429 });
   }
