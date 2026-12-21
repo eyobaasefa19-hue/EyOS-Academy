@@ -2,12 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import { 
-  LayoutDashboard, BookOpen, User, ShieldAlert, 
-  Menu, X, Flame, Zap, Clock, 
-  PenTool, MessageSquare, Mic, PlayCircle, ChevronRight, LogOut, Coins, Sparkles, ArrowRight
+import {
+  LayoutDashboard, BookOpen, User, ShieldAlert, Flame, Zap, Clock, Trophy, Coins,
+  PenTool, MessageSquare, Mic, PlayCircle, ChevronRight, ArrowUpRight, LogOut, Sparkles, Target,
 } from "lucide-react";
 
 interface UserStats {
@@ -25,9 +23,7 @@ interface CoreModule {
   desc: string;
   icon: React.ReactNode;
   href: string;
-  badge: string;
-  color: string;
-  accentGlow: string;
+  tint: string;
 }
 
 interface CourseItem {
@@ -43,243 +39,242 @@ interface CourseItem {
 // ለየትኞቹ ኮርሶች የትምህርት ማጫወቻ (learn page) ዳታ አለ
 const LEARN_READY = ["flutter-mobile-mastery", "aviation-logistics-pro"];
 
+/** ቀጥል የሚወስድበት አድራሻ */
+function resumeHref(course: CourseItem): string {
+  if (course.id.startsWith("eyoslingua-")) {
+    return `/library/${course.id}${course.resumeOrder ? `#lesson-${course.resumeOrder}` : ""}`;
+  }
+  if (LEARN_READY.includes(course.id)) return `/courses/${course.id}/learn`;
+  return `/courses/${course.id}`;
+}
+
+const CORE_MODULES: CoreModule[] = [
+  { id: "grammar", title: "Grammar & Basics", desc: "ሰዋሰው እና መሠረታዊ የዓረፍተ ነገር አወቃቀር", icon: <PenTool className="w-5 h-5" />, href: "/lessons/grammar", tint: "from-sky-500 to-blue-600" },
+  { id: "vocab", title: "Vocabulary Builder", desc: "ቃላትን ለማጠናከር እና ለማስታወስ", icon: <BookOpen className="w-5 h-5" />, href: "/lessons/vocabulary", tint: "from-violet-500 to-purple-600" },
+  { id: "ai-tutor", title: "AI Chat Tutor", desc: "ከAI ጋር በመወያየት በቀጥታ ተለማመዱ", icon: <MessageSquare className="w-5 h-5" />, href: "/lessons/ai-chat", tint: "from-emerald-500 to-teal-600" },
+  { id: "practical", title: "Practical Hub", desc: "የንግግር፣ የጽሑፍ እና የዕለት ተዕለት ክህሎት", icon: <Mic className="w-5 h-5" />, href: "/lessons/practical-hub", tint: "from-amber-500 to-orange-600" },
+];
+
+/** የዕለታዊ ግብ ክብ (SVG ring) */
+function GoalRing({ percent }: { percent: number }) {
+  const r = 46;
+  const c = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(100, percent));
+  return (
+    <div className="relative w-28 h-28 shrink-0">
+      <svg viewBox="0 0 110 110" className="w-full h-full -rotate-90">
+        <circle cx="55" cy="55" r={r} className="stroke-white/10" strokeWidth="10" fill="none" />
+        <circle
+          cx="55" cy="55" r={r} fill="none" strokeWidth="10" strokeLinecap="round"
+          stroke="url(#goalGrad)" strokeDasharray={c} strokeDashoffset={c - (c * p) / 100}
+          className="transition-all duration-1000 ease-out"
+        />
+        <defs>
+          <linearGradient id="goalGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#818cf8" />
+            <stop offset="100%" stopColor="#34d399" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-2xl font-black text-white leading-none">{p}%</span>
+        <span className="text-[10px] text-slate-400 mt-1">ዛሬ</span>
+      </div>
+    </div>
+  );
+}
+
+/** አንድ የስታት ካርድ */
+function StatTile({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: string | number; accent: string }) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl p-4 flex items-center gap-3">
+      <div className={`w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br ${accent} shadow-lg`}>
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <p className="text-[11px] text-slate-400 font-medium">{label}</p>
+        <p className="text-lg font-black text-white leading-tight">{value}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function ProDashboard() {
-  const router = useRouter();
   const [stats, setStats] = useState<UserStats>({
-    username: "Scholar",
-    xp: 0,
-    coins: 0,
-    streakDays: 0,
-    currentLevel: 1,
-    dailyGoalPercent: 0,
+    username: "Scholar", xp: 0, coins: 0, streakDays: 0, currentLevel: 1, dailyGoalPercent: 0,
   });
-
-  const [inProgressCourses, setInProgressCourses] = useState<CourseItem[]>([]);
-
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [courses, setCourses] = useState<CourseItem[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [currentDate, setCurrentDate] = useState<string>("");
+  const [loadError, setLoadError] = useState(false);
+  const [today, setToday] = useState("");
 
   useEffect(() => {
     setMounted(true);
+    setToday(new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" }));
 
-    const options: Intl.DateTimeFormatOptions = { 
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
-    };
-    setCurrentDate(new Date().toLocaleDateString('en-US', options));
-
-    // Progress Fetching Simulation
-    setInProgressCourses((prevCourses) =>
-      prevCourses.map((course) => {
-        const localData = localStorage.getItem(`progress_${course.id}`);
-        if (localData) {
-          try {
-            const completedIds: string[] = JSON.parse(localData);
-            const calculatedPercent = Math.round((completedIds.length / course.totalLessons) * 100);
-            return {
-              ...course,
-              progressPercent: Math.min(calculatedPercent, 100),
-            };
-          } catch (e) {
-            console.error("Failed to parse progress for course:", course.id, e);
-          }
-        }
-        return course;
-      })
-    );
-
-    const checkAuthAndFetchProfile = async () => {
+    const load = async () => {
       try {
-        // ማንነት ሁሉ በ server (session cookie) ይረጋገጣል — client session ላይ አይመረኮዝም።
+        // ማንነት በ server (session cookie) ይረጋገጣል
         const res = await fetch("/api/user/profile", { method: "GET" });
-
         if (res.status === 401) {
           window.location.href = "/login";
           return;
         }
-
-        if (res.ok) {
-          const data = await res.json();
-          if (data.user) {
-            setStats({
-              username: data.user.username || data.user.email?.split("@")[0] || "Scholar",
-              xp: data.user.xpPoints || 0,
-              coins: data.user.coins || 0,
-              streakDays: data.user.streak || 0,
-              currentLevel: data.user.currentLevel || 1,
-              dailyGoalPercent: data.user.dailyGoalPercent || 0,
-            });
-            setIsAdmin(data.user.role === "ADMIN");
-            setInProgressCourses(
-              (data.enrolledCourses || []).map((c: any) => ({
-                id: c.id,
-                title: c.title,
-                category: "",
-                totalLessons: c.totalLessons || 0,
-                completedLessons: c.completedLessons || 0,
-                progressPercent: c.progressPercentage || 0,
-                resumeOrder: c.resumeOrder ?? null,
-              }))
-            );
-          }
+        if (!res.ok) {
+          setLoadError(true);
+          return;
+        }
+        const data = await res.json();
+        if (data.user) {
+          setStats({
+            username: data.user.username || data.user.email?.split("@")[0] || "Scholar",
+            xp: data.user.xpPoints || 0,
+            coins: data.user.coins || 0,
+            streakDays: data.user.streak || 0,
+            currentLevel: data.user.currentLevel || 1,
+            dailyGoalPercent: data.user.dailyGoalPercent || 0,
+          });
+          setIsAdmin(data.user.role === "ADMIN");
+          setCourses(
+            (data.enrolledCourses || []).map((c: any) => ({
+              id: c.id,
+              title: c.title,
+              category: "",
+              totalLessons: c.totalLessons || 0,
+              completedLessons: c.completedLessons || 0,
+              progressPercent: c.progressPercentage || 0,
+              resumeOrder: c.resumeOrder ?? null,
+            }))
+          );
         }
       } catch (err) {
         console.error("Failed to fetch profile:", err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     };
-
-    checkAuthAndFetchProfile();
+    load();
   }, []);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    // ራውተር ከመጠቀም ይልቅ ፔጁን ሪፍሬሽ በማድረግ እናስወጣዋለን
     window.location.href = "/login";
   };
 
-  const CORE_HUB_MODULES: CoreModule[] = [
-    {
-      id: "grammar",
-      title: "Grammar & Basics",
-      desc: "የእንግሊዘኛ ቋንቋ ሰዋሰው እና መሰረታዊ የዓረፍተ ነገር አወቃቀር",
-      icon: <PenTool className="w-6 h-6 text-blue-400" />,
-      href: "/lessons/grammar",
-      badge: "LESSON 01",
-      color: "from-blue-600/15 via-blue-900/10 to-transparent border-blue-500/30 hover:border-blue-500/60",
-      accentGlow: "shadow-[0_0_30px_rgba(59,130,246,0.15)]",
-    },
-    {
-      id: "vocab",
-      title: "Vocabulary Builder",
-      desc: "ቃላትን በፍጥነት የሚያጠናክሩበት እና የሚያስታውሱበት ክፍል",
-      icon: <BookOpen className="w-6 h-6 text-purple-400" />,
-      href: "/lessons/vocabulary",
-      badge: "LESSON 02",
-      color: "from-purple-600/15 via-purple-900/10 to-transparent border-purple-500/30 hover:border-purple-500/60",
-      accentGlow: "shadow-[0_0_30px_rgba(168,85,247,0.15)]",
-    },
-    {
-      id: "ai-tutor",
-      title: "AI Chat Tutor",
-      desc: "ከአርቴፊሻል ኢንተለጀንስ ጋር በመወያየት በቀጥታ ልምድ ያዳብሩ",
-      icon: <MessageSquare className="w-6 h-6 text-emerald-400" />,
-      href: "/lessons/ai-chat",
-      badge: "LESSON 03",
-      color: "from-emerald-600/15 via-emerald-900/10 to-transparent border-emerald-500/30 hover:border-emerald-500/60",
-      accentGlow: "shadow-[0_0_30px_rgba(16,185,129,0.15)]",
-    },
-    {
-      id: "practical",
-      title: "Practical Hub",
-      desc: "የንግግር፣ የፅሁፍ እና የቀን ተቀን የቋንቋ ክህሎት ማሳደጊያ",
-      icon: <Mic className="w-6 h-6 text-amber-400" />,
-      href: "/lessons/practical-hub",
-      badge: "LESSON 04",
-      color: "from-amber-600/15 via-amber-900/10 to-transparent border-amber-500/30 hover:border-amber-500/60",
-      accentGlow: "shadow-[0_0_30px_rgba(245,158,11,0.15)]",
-    },
-  ];
-
   if (!mounted || loading) {
     return (
-      <div className="min-h-screen bg-[#050b14] flex flex-col items-center justify-center text-slate-200 font-sans">
+      <div className="min-h-screen bg-[#060a14] flex flex-col items-center justify-center text-slate-200">
         <div className="relative">
           <div className="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
           <Sparkles className="w-5 h-5 text-indigo-400 absolute inset-0 m-auto animate-pulse" />
         </div>
-        <p className="text-xs font-semibold tracking-wider text-slate-400 mt-4 uppercase">የተማሪ መረጃ ከዳታቤዝ በመጫን ላይ...</p>
+        <p className="text-xs font-medium tracking-wide text-slate-400 mt-5">የተማሪ መረጃ በመጫን ላይ…</p>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-[#050b14] text-slate-200 font-sans pb-24 pt-4 selection:bg-indigo-500/30 relative">
-      
-      {/* Stats are shown in the hero card below; the global Navbar handles navigation. */}
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-[#060a14] flex flex-col items-center justify-center px-6 text-center text-slate-200">
+        <p className="text-base font-bold text-white">የተማሪ መረጃ ማግኘት አልተቻለም</p>
+        <p className="text-xs text-slate-400 mt-2 max-w-xs">ግንኙነቱን ያረጋግጡ እና ዳግም ይሞክሩ።</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-5 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold"
+        >
+          እንደገና ሞክር
+        </button>
+      </div>
+    );
+  }
 
-      <main className="max-w-5xl mx-auto px-4 space-y-10">
-        {/* 2. WELCOME HERO BANNER */}
-        <section className="bg-gradient-to-br from-[#0f172a] via-[#0b1326] to-[#080d1a] border border-white/10 rounded-3xl p-6 sm:p-9 shadow-2xl relative overflow-hidden backdrop-blur-xl">
-          <div className="absolute -top-24 -right-24 w-80 h-80 bg-indigo-500/15 rounded-full blur-[90px] pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-purple-500/10 rounded-full blur-[90px] pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/20 px-3 py-1 rounded-full text-[11px] font-black text-indigo-400 tracking-wider">
-                <Clock className="w-3.5 h-3.5" />
-                {currentDate}
-              </div>
-              
+  // «ቀጥል» ዋና ድርጊት: ገና ያልተጠናቀቀ፣ ትምህርት ያለው የመጀመሪያው ኮርስ
+  const nextCourse = courses.find((c) => c.totalLessons > 0 && c.progressPercent < 100) ?? courses.find((c) => c.totalLessons > 0);
+
+  return (
+    <div className="min-h-screen bg-[#060a14] text-slate-200 pb-28 md:pb-16 selection:bg-indigo-500/30 relative overflow-hidden">
+      {/* ዳራ ብርሃን */}
+      <div className="pointer-events-none absolute -top-40 -left-40 w-[28rem] h-[28rem] rounded-full bg-indigo-600/20 blur-[120px]" />
+      <div className="pointer-events-none absolute top-1/3 -right-40 w-[26rem] h-[26rem] rounded-full bg-fuchsia-600/10 blur-[120px]" />
+
+      <main className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+        {/* ─── HERO ─── */}
+        <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] backdrop-blur-2xl p-6 sm:p-8 shadow-2xl">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="space-y-4 min-w-0">
+              <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/20 bg-indigo-500/10 px-3 py-1 text-[11px] font-semibold text-indigo-300">
+                <Clock className="w-3.5 h-3.5" /> {today}
+              </span>
               <div>
-                <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight flex items-center gap-2">
-                  ሰላም፣ {stats.username} 
-                  <span className="inline-block origin-bottom-right hover:rotate-12 transition-transform duration-300">👋</span>
+                <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+                  ሰላም፣ {stats.username} <span className="inline-block">👋</span>
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-400 max-w-md leading-relaxed font-normal mt-2">
-                  እንኳን በደህና መጣህ! አሁን በ <strong className="text-amber-400 font-bold">{stats.streakDays} ቀናት Streak</strong> ላይ ትገኛለህ። የዛሬን ግብ ከዳር ለማድረስ ትምህርትህን ቀጥል!
+                <p className="mt-2 text-sm text-slate-400 max-w-xl leading-relaxed">
+                  አሁን በ<span className="font-bold text-amber-300"> {stats.streakDays} ቀን </span>ተከታታይነት ላይ ነዎት።
+                  ዛሬም ትንሽ ቢሆን ይቀጥሉ — ትንሽ ዕለታዊ እድገት ትልቅ ለውጥ ያመጣል።
                 </p>
               </div>
+              {nextCourse ? (
+                <Link
+                  href={resumeHref(nextCourse)}
+                  className="group inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_40px_-10px_rgba(99,102,241,0.6)] transition-all active:scale-[0.98]"
+                >
+                  <PlayCircle className="w-5 h-5" />
+                  <span className="text-left">
+                    ቀጥል — <span className="font-medium opacity-90">{nextCourse.title}</span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              ) : (
+                <Link href="/courses" className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 px-5 py-3 text-sm font-bold text-white transition-colors">
+                  ኮርስ ይምረጡ <ChevronRight className="w-4 h-4" />
+                </Link>
+              )}
             </div>
 
-            {/* Daily Goal Card */}
-            <div className="w-full md:w-80 bg-[#050b14]/80 rounded-2xl p-5 border border-white/10 backdrop-blur-2xl shadow-xl">
-               <div className="flex justify-between items-center mb-3">
-                 <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Level {stats.currentLevel} Scholar · {stats.xp} XP</span>
-                 <span className="text-xs font-black text-indigo-300 bg-indigo-500/20 border border-indigo-500/30 px-3 py-1 rounded-lg">
-                   {stats.dailyGoalPercent}% Goal
-                 </span>
-               </div>
-               <div className="space-y-2">
-                 <div className="flex justify-between text-[11px] font-semibold text-slate-400">
-                   <span>Daily Progress</span>
-                   <span className="text-indigo-400 font-bold">{stats.dailyGoalPercent}%</span>
-                 </div>
-                 <div className="w-full bg-slate-900 h-3 rounded-full overflow-hidden border border-white/10 p-0.5">
-                   <div 
-                    className="bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 h-full rounded-full relative transition-all duration-1000 ease-out shadow-[0_0_12px_rgba(99,102,241,0.5)]" 
-                    style={{ width: `${stats.dailyGoalPercent}%` }}
-                   >
-                     <div className="absolute top-0 right-0 bottom-0 w-4 bg-white/40 blur-[2px]" />
-                   </div>
-                 </div>
-               </div>
+            <div className="flex items-center gap-5 rounded-2xl border border-white/10 bg-black/30 p-5">
+              <GoalRing percent={stats.dailyGoalPercent} />
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">ዕለታዊ ግብ</p>
+                <p className="text-sm text-white font-bold">በቀን 3 እንቅስቃሴ</p>
+                <p className="text-xs text-slate-400 leading-snug">ቻት፣ ትምህርት ወይም ልምምድ — ሁሉም ይቆጠራል።</p>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 3. CORE LESSON MODULES */}
-        <section>
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-xs sm:text-sm font-black text-slate-200 flex items-center gap-2.5 uppercase tracking-wider">
-              <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_12px_rgba(99,102,241,1)]"></span>
-              የቋንቋ ማዳበሪያ ክፍሎች (Lessons)
-            </h2>
-          </div>
+        {/* ─── STATS ─── */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <StatTile icon={<Zap className="w-5 h-5 text-white" />} label="ጠቅላላ XP" value={stats.xp.toLocaleString()} accent="from-indigo-500 to-violet-600" />
+          <StatTile icon={<Trophy className="w-5 h-5 text-white" />} label={`ደረጃ ${stats.currentLevel}`} value="Scholar" accent="from-amber-400 to-orange-500" />
+          <StatTile icon={<Flame className="w-5 h-5 text-white" />} label="Streak" value={`${stats.streakDays} ቀን`} accent="from-rose-500 to-red-600" />
+          <StatTile icon={<Coins className="w-5 h-5 text-white" />} label="ሳንቲም" value={stats.coins} accent="from-emerald-500 to-teal-600" />
+        </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            {CORE_HUB_MODULES.map((mod) => (
-              <Link href={mod.href} key={mod.id} className="group block outline-none h-full">
-                <div className={`bg-gradient-to-br ${mod.color} bg-[#0c1322]/60 rounded-3xl p-6 border transition-all duration-300 hover:-translate-y-1.5 shadow-xl ${mod.accentGlow} h-full flex flex-col justify-between backdrop-blur-md relative overflow-hidden`}>
-                  
-                  <div className="flex items-start justify-between mb-6">
-                    <div className="w-14 h-14 bg-[#050b14]/90 rounded-2xl border border-white/10 shadow-inner flex items-center justify-center group-hover:scale-110 group-hover:border-indigo-500/40 transition-all duration-300">
-                      {mod.icon}
-                    </div>
-                    <span className="text-[10px] text-slate-400 bg-white/5 px-3 py-1 rounded-xl font-black tracking-widest border border-white/10">
-                      {mod.badge}
-                    </span>
+        {/* ─── LEARNING MODULES ─── */}
+        <section className="space-y-4">
+          <div className="flex items-end justify-between">
+            <div>
+              <h2 className="text-base sm:text-lg font-black text-white">የመማሪያ ክፍሎች</h2>
+              <p className="text-xs text-slate-400 mt-0.5">ከአራቱ ክፍሎች ይምረጡ</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {CORE_MODULES.map((mod) => (
+              <Link key={mod.id} href={mod.href} className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] p-5 transition-all duration-300 hover:-translate-y-0.5">
+                <div className="flex items-start gap-4">
+                  <div className={`w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br ${mod.tint} flex items-center justify-center text-white shadow-lg`}>
+                    {mod.icon}
                   </div>
-                  
-                  <div>
-                    <h3 className="text-lg font-bold text-white mb-1.5 group-hover:text-indigo-300 transition-colors flex items-center justify-between">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm sm:text-base font-bold text-white flex items-center justify-between gap-2">
                       {mod.title}
-                      <ArrowRight className="w-4 h-4 text-slate-500 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                      <ChevronRight className="w-4 h-4 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-white" />
                     </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed font-normal">{mod.desc}</p>
+                    <p className="mt-1 text-xs text-slate-400 leading-relaxed">{mod.desc}</p>
                   </div>
                 </div>
               </Link>
@@ -287,94 +282,100 @@ export default function ProDashboard() {
           </div>
         </section>
 
-        {/* 4. ACTIVE COURSES PROGRESS */}
-        <section>
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-xs sm:text-sm font-black text-slate-200 flex items-center gap-2.5 uppercase tracking-wider">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,1)]"></span>
-              የጀመርካቸው ኮርሶች (Active)
-            </h2>
-            <Link href="/courses" className="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors group">
-              ሁሉንም እይ <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+        {/* ─── COURSES ─── */}
+        <section className="space-y-4">
+          <div className="flex items-end justify-between">
+            <div>
+              <h2 className="text-base sm:text-lg font-black text-white">የጀመርካቸው ኮርሶች</h2>
+              <p className="text-xs text-slate-400 mt-0.5">{courses.length} ኮርስ</p>
+            </div>
+            <Link href="/courses" className="text-xs font-semibold text-indigo-300 hover:text-white inline-flex items-center gap-1 transition-colors">
+              ሁሉንም እይ <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
-          
-          <div className="grid gap-3.5">
-            {inProgressCourses.length === 0 && (
-              <div className="bg-[#0c1322]/80 border border-white/10 rounded-2xl p-5 text-center text-xs text-slate-400">
-                ገና ምንም ኮርስ አልተመዘገቡም። <Link href="/courses" className="text-indigo-400 font-bold">ኮርሶችን ይመልከቱ</Link>
-              </div>
-            )}
-            {inProgressCourses.map((course) => (
-              <div key={course.id} className="bg-[#0c1322]/80 hover:bg-[#111a2e] backdrop-blur-md transition-all duration-300 border border-white/10 hover:border-indigo-500/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 group shadow-lg">
-                <div className="flex-1 w-full">
-                  <span className="text-[10px] text-indigo-400 font-extrabold uppercase tracking-widest mb-1 block">
-                    {course.category || "ኮርስ"}
-                  </span>
-                  <h3 className="text-sm sm:text-base font-bold text-white mb-2 group-hover:text-indigo-200 transition-colors">
-                    {course.title}
-                  </h3>
-                  <p className="text-xs text-slate-400 mb-3">
-                    {course.totalLessons > 0
-                      ? `${course.completedLessons ?? 0} ከ ${course.totalLessons} ትምህርቶች`
-                      : "ትምህርቶቹ በቅርቡ ይጨመራሉ"}
-                  </p>
-                  <div className="flex items-center gap-3">
-                     <div className="flex-1 bg-slate-900 h-2.5 rounded-full overflow-hidden border border-white/10">
-                       <div 
-                         className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full relative transition-all duration-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" 
-                         style={{ width: `${course.progressPercent}%` }} 
-                       >
-                         <div className="absolute top-0 right-0 bottom-0 w-3 bg-white/40 blur-[2px]" />
-                       </div>
-                     </div>
-                     <span className="text-xs text-emerald-400 font-black shrink-0">{course.progressPercent}%</span>
-                  </div>
-                </div>
-                {course.totalLessons > 0 ? (
-                <Link
-                  href={course.id.startsWith("eyoslingua-") ? `/library/${course.id}${course.resumeOrder ? `#lesson-${course.resumeOrder}` : ""}` : LEARN_READY.includes(course.id) ? `/courses/${course.id}/learn` : `/courses/${course.id}`}
-                  className="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold px-6 py-3 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.3)] hover:shadow-[0_0_25px_rgba(79,70,229,0.5)] transition-all text-center shrink-0 flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
-                >
-                  <PlayCircle className="w-4 h-4" />
-                  ቀጥል (Resume)
-                </Link>
-                ) : (
-                  <span className="w-full sm:w-auto text-xs font-bold px-6 py-3 rounded-xl border border-white/10 text-slate-500 text-center shrink-0 cursor-not-allowed">
-                    በቅርቡ ይገኛል
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
+
+          {courses.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
+              <Target className="w-8 h-8 text-slate-500 mx-auto" />
+              <p className="mt-3 text-sm text-slate-300">ገና ምንም ኮርስ አልተመዘገቡም</p>
+              <Link href="/courses" className="mt-4 inline-block text-sm font-bold text-indigo-300 hover:text-white">ኮርሶችን ይመልከቱ →</Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {courses.map((course) => {
+                const hasLessons = course.totalLessons > 0;
+                return (
+                  <article key={course.id} className="group rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-indigo-400/30 p-5 transition-all duration-300 flex flex-col gap-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-sm sm:text-base font-bold text-white truncate">{course.title}</h3>
+                        <p className="mt-1 text-xs text-slate-400">
+                          {hasLessons
+                            ? `${course.completedLessons ?? 0} ከ ${course.totalLessons} ትምህርቶች`
+                            : "ትምህርቶቹ በቅርቡ ይጨመራሉ"}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs font-bold text-emerald-300">{course.progressPercent}%</span>
+                    </div>
+
+                    <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-700"
+                        style={{ width: `${course.progressPercent}%` }}
+                      />
+                    </div>
+
+                    {hasLessons ? (
+                      <Link
+                        href={resumeHref(course)}
+                        className="mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white transition-colors"
+                      >
+                        <PlayCircle className="w-4 h-4" /> ቀጥል
+                      </Link>
+                    ) : (
+                      <span className="mt-auto inline-flex items-center justify-center rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-500 cursor-not-allowed">
+                        በቅርቡ ይገኛል
+                      </span>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </section>
 
+        {/* ─── FOOTER ACTIONS ─── */}
+        <div className="flex items-center justify-between border-t border-white/10 pt-6">
+          <p className="text-[11px] text-slate-500">EyOS Academy · Built for Ethiopian learners</p>
+          <button onClick={handleSignOut} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors">
+            <LogOut className="w-4 h-4" /> ውጣ
+          </button>
+        </div>
       </main>
 
-      {/* 5. MOBILE BOTTOM NAVIGATION */}
-      <nav className="fixed bottom-0 w-full md:hidden bg-[#0c1322]/95 backdrop-blur-2xl border-t border-white/10 z-50 px-2 py-3 pb-safe shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+      {/* ─── MOBILE BOTTOM NAV ─── */}
+      <nav className="fixed bottom-0 inset-x-0 md:hidden z-50 border-t border-white/10 bg-[#0a0f1d]/95 backdrop-blur-2xl px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="flex justify-around items-center max-w-md mx-auto">
-          <Link href="/dashboard" className="flex flex-col items-center gap-1.5 text-indigo-400">
+          <Link href="/dashboard" className="flex flex-col items-center gap-1 text-indigo-300">
             <LayoutDashboard className="w-5 h-5" />
-            <span className="text-[10px] font-bold">Dashboard</span>
+            <span className="text-[10px] font-semibold">Dashboard</span>
           </Link>
-          <Link href="/courses" className="flex flex-col items-center gap-1.5 text-slate-500 hover:text-slate-300 transition-colors">
+          <Link href="/courses" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
             <BookOpen className="w-5 h-5" />
             <span className="text-[10px] font-medium">Courses</span>
           </Link>
-          <Link href="/profile" className="flex flex-col items-center gap-1.5 text-slate-500 hover:text-slate-300 transition-colors">
+          <Link href="/profile" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
             <User className="w-5 h-5" />
             <span className="text-[10px] font-medium">Profile</span>
           </Link>
           {isAdmin && (
-            <Link href="/admin" className="flex flex-col items-center gap-1.5 text-slate-500 hover:text-slate-300 transition-colors">
-            <ShieldAlert className="w-5 h-5" />
-            <span className="text-[10px] font-medium">Admin</span>
-          </Link>
+            <Link href="/admin" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
+              <ShieldAlert className="w-5 h-5" />
+              <span className="text-[10px] font-medium">Admin</span>
+            </Link>
           )}
         </div>
       </nav>
-
     </div>
   );
 }
