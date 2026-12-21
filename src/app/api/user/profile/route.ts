@@ -8,7 +8,7 @@ import { computeStreak, dailyGoalPercent } from '../../../../lib/streak';
 
 const profileInclude = {
   enrollments: {
-    include: { course: { include: { lessons: { select: { id: true } } } } },
+    include: { course: { include: { lessons: { select: { id: true, order: true } } } } },
   },
   progress: true,
 } satisfies Prisma.UserProfileInclude;
@@ -30,7 +30,12 @@ function buildUserResponse(user: FullProfile, study: { streak: number; todayActi
     const course = enrollment.course;
     const totalLessons = course.lessons.length;
     const completedLessons = course.lessons.filter((l) => completedIds.has(l.id)).length;
+    // P3-02: ተማሪው ያቆመበት ትምህርት (የመጀመሪያው ያልተጠናቀቀ ቅደም ተከተል)። ሁሉም ከተጠናቀቀ የመጨረሻው።
+    const ordered = [...course.lessons].sort((a, b) => a.order - b.order);
+    const firstOpen = ordered.find((l) => !completedIds.has(l.id));
+    const resumeOrder = ordered.length === 0 ? null : (firstOpen ? firstOpen.order : ordered[ordered.length - 1].order);
     return {
+      resumeOrder,
       id: course.slug ?? course.id,
       title: course.title,
       description: course.description || '',

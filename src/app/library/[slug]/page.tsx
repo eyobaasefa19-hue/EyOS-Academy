@@ -111,7 +111,7 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
           {dbLessons.map((l) => {
             const c = parseLessonContent(l.content);
             return (
-              <article key={l.id} className="bg-[#0c1322] border border-white/10 rounded-2xl p-5 space-y-3">
+              <article key={l.id} id={`lesson-${l.order}`} className="scroll-mt-24 bg-[#0c1322] border border-white/10 rounded-2xl p-5 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="font-bold text-white">{l.order}. {l.title}</h3>
                   {l.chapterTitle && (
