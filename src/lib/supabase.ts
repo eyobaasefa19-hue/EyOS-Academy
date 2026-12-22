@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createBrowserClient } from '@supabase/ssr';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -10,4 +10,8 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+/**
+ * P-AUTH: ቶከኑ በ COOKIE ውስጥ እንዲቀመጥ (ልክ እንደ መግቢያ ገጹ)።
+ * ይህ ሰርቨሩ ክፍለ-ጊዜውን እንዲያይ እና Navbar ተጠቃሚውን እንዲያውቅ ያደርጋል።
+ */
+export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
