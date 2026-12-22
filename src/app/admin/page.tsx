@@ -92,222 +92,135 @@ export default async function AdminDashboardPage({
     redirect("/admin");
   }
 
-  return (
-    <div className="min-h-screen bg-[#050b14] text-white p-4 sm:p-8 pb-32 font-sans selection:bg-indigo-500/30">
-      <div className="max-w-7xl mx-auto space-y-8">
-        
-        {/* Navigation Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <span className="bg-rose-500/10 text-rose-400 text-[10px] font-black px-3 py-1 rounded-md border border-rose-500/20 flex items-center gap-1">
-                <ShieldAlert className="w-3 h-3" /> ADMIN PANEL
-              </span>
-              <Link href="/dashboard" className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors">
-                <ChevronLeft className="w-4 h-4" /> ወደ ተማሪዎች ዳሽቦርድ
-              </Link>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white mt-1 tracking-tight">
-              EyOS Academy Management
-            </h1>
-          </div>
+  const stats = [
+    { label: "ጠቅላላ ገቢ", value: `${totalRevenue.toLocaleString()} ETB`, tone: "from-emerald-500 to-teal-600", icon: <Wallet className="h-5 w-5 text-white" /> },
+    { label: "ንቁ ተማሪዎች", value: activeStudents, tone: "from-indigo-500 to-violet-600", icon: <Users className="h-5 w-5 text-white" /> },
+    { label: "የተለቀቁ ኮርሶች", value: totalCourses, tone: "from-amber-400 to-orange-500", icon: <BookOpen className="h-5 w-5 text-white" /> },
+    { label: "የሚጠበቁ ክፍያዎች", value: pendingApprovals, tone: "from-fuchsia-500 to-rose-500", icon: <Clock className="h-5 w-5 text-white" /> },
+  ];
 
-          <Link
-            href="/admin?modal=true"
-            className="px-5 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 active:scale-95"
-          >
-            <Plus className="w-4 h-4" /> አዲስ ኮርስ (Add Course)
+  return (
+    <main className="relative mx-auto max-w-6xl space-y-8 overflow-hidden px-4 pb-20 pt-24 text-slate-200 sm:px-6">
+      <div className="pointer-events-none absolute -top-40 -left-40 h-[26rem] w-[26rem] rounded-full bg-indigo-600/15 blur-[120px]" />
+
+      {/* ─── HEADER ─── */}
+      <header className="relative flex flex-col gap-5 rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 shadow-2xl backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="space-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/25 bg-rose-500/10 px-3 py-1 text-[11px] font-bold text-rose-200">
+            <ShieldAlert className="h-3.5 w-3.5" /> Admin
+          </span>
+          <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">የአስተዳዳሪ ዳሽቦርድ</h1>
+          <p className="text-sm text-slate-400">ገቢ፣ ተማሪዎች፣ ኮርሶች እና ክፍያዎች በአንድ ቦታ</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/admin/users" className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-bold text-slate-200 transition hover:bg-white/[0.08]">
+            <Users className="h-4 w-4" /> ተጠቃሚዎች
+          </Link>
+          <Link href="/admin?modal=true" className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 transition hover:from-indigo-500 hover:to-fuchsia-500">
+            <Plus className="h-4 w-4" /> አዲስ ኮርስ
           </Link>
         </div>
+      </header>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Stat 1 */}
-          <div className="bg-[#0f172a]/60 backdrop-blur-md border border-white/5 hover:border-emerald-500/30 transition-colors rounded-3xl p-6 space-y-3 shadow-xl relative overflow-hidden group">
-            <div className="absolute -right-4 -top-4 text-emerald-500/10 group-hover:text-emerald-500/20 transition-colors">
-              <TrendingUp className="w-24 h-24" />
-            </div>
-            <span className="text-xs font-medium text-gray-400 relative z-10">አጠቃላይ ገቢ (Revenue)</span>
-            <div className="text-3xl font-black text-emerald-400 relative z-10 tracking-tight">
-              {totalRevenue.toLocaleString()} <span className="text-sm font-semibold text-emerald-500/70">ETB</span>
+      {/* ─── STATS ─── */}
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {stats.map((st) => (
+          <div key={st.label} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${st.tone} shadow-lg`}>{st.icon}</span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-slate-400">{st.label}</p>
+              <p className="truncate text-lg font-black text-white">{st.value}</p>
             </div>
           </div>
+        ))}
+      </section>
 
-          {/* Stat 2 */}
-          <div className="bg-[#0f172a]/60 backdrop-blur-md border border-white/5 hover:border-indigo-500/30 transition-colors rounded-3xl p-6 space-y-3 shadow-xl relative overflow-hidden group">
-            <div className="absolute -right-4 -top-4 text-indigo-500/10 group-hover:text-indigo-500/20 transition-colors">
-              <Users className="w-24 h-24" />
-            </div>
-            <span className="text-xs font-medium text-gray-400 relative z-10">የነቁ ተማሪዎች (Active)</span>
-            <div className="text-3xl font-black text-indigo-400 relative z-10 tracking-tight">{activeStudents}</div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* ─── COURSES ─── */}
+        <section className="space-y-4 rounded-3xl border border-white/10 bg-white/[0.03] p-6 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-sm font-black text-white"><Settings className="h-4 w-4 text-indigo-300" /> ኮርሶች</h2>
+            <span className="rounded-full bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">ጠቅላላ፡ {courses.length}</span>
           </div>
-
-          {/* Stat 3 */}
-          <div className="bg-[#0f172a]/60 backdrop-blur-md border border-white/5 hover:border-amber-500/30 transition-colors rounded-3xl p-6 space-y-3 shadow-xl relative overflow-hidden group">
-            <div className="absolute -right-4 -top-4 text-amber-500/10 group-hover:text-amber-500/20 transition-colors">
-              <BookOpen className="w-24 h-24" />
-            </div>
-            <span className="text-xs font-medium text-gray-400 relative z-10">የተለቀቁ ኮርሶች</span>
-            <div className="text-3xl font-black text-amber-400 relative z-10 tracking-tight">{totalCourses}</div>
-          </div>
-
-          {/* Stat 4 */}
-          <div className="bg-[#0f172a]/60 backdrop-blur-md border border-white/5 hover:border-purple-500/30 transition-colors rounded-3xl p-6 space-y-3 shadow-xl relative overflow-hidden group">
-            <div className="absolute -right-4 -top-4 text-purple-500/10 group-hover:text-purple-500/20 transition-colors">
-              <Clock className="w-24 h-24" />
-            </div>
-            <span className="text-xs font-medium text-gray-400 relative z-10">የሚጠበቁ ማረጋገጫዎች</span>
-            <div className="text-3xl font-black text-purple-400 relative z-10 tracking-tight">{pendingApprovals}</div>
-          </div>
-        </div>
-
-        {/* Main Content: Course Management & Transactions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Active Courses List */}
-          <div className="lg:col-span-2 bg-[#0f172a]/60 backdrop-blur-md border border-white/5 rounded-3xl p-6 shadow-xl">
-            <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
-              <h3 className="font-bold text-base text-white flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-indigo-400" /> የኮርሶች አስተዳደር (Inventory)
-              </h3>
-              <span className="text-[10px] font-bold bg-white/10 px-3 py-1 rounded-full">ጠቅላላ፡ {courses.length}</span>
-            </div>
-
-            <div className="divide-y divide-white/5">
-              {courses.length === 0 && (
-                <p className="text-sm text-gray-400 py-4">ምንም አይነት ኮርስ አልተመዘገበም...</p>
-              )}
-              {courses.map((course) => (
-                <div key={course.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] px-2 rounded-xl transition-colors">
-                  <div className="space-y-1.5 truncate">
-                    <h4 className="text-sm font-bold text-white truncate">{course.title}</h4>
-                    <div className="flex items-center gap-3 text-[10px] font-medium text-gray-400">
-                      <span className="bg-gray-800/80 px-2.5 py-1 rounded-md text-indigo-300">{course.category || "General"}</span>
-                      <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {course._count.enrollments} ተማሪዎች</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-5 shrink-0">
-                    <span className="text-sm font-black text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20">
-                      {course.price} ETB
-                    </span>
-                    <button className="text-gray-400 hover:text-white p-2 bg-gray-800/50 hover:bg-indigo-600 rounded-xl transition-colors">
-                      <Settings className="w-4 h-4" />
-                    </button>
+          {courses.length === 0 && <p className="py-6 text-center text-sm text-slate-400">ምንም ኮርስ አልተመዘገበም</p>}
+          <div className="divide-y divide-white/5">
+            {courses.map((course) => (
+              <div key={course.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <h3 className="truncate text-sm font-bold text-white">{course.title}</h3>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                    <span className="rounded-md bg-white/5 px-2 py-0.5 text-indigo-300">{course.category || "General"}</span>
+                    <span className="inline-flex items-center gap-1"><Users className="h-3 w-3" /> {course._count.enrollments} ተማሪዎች</span>
                   </div>
                 </div>
-              ))}
-            </div>
+                <span className="shrink-0 self-start rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-3 py-1.5 text-sm font-black text-emerald-300 sm:self-auto">
+                  {course.price} ETB
+                </span>
+              </div>
+            ))}
           </div>
+        </section>
 
-          {/* Recent Live Transactions */}
-          <div className="bg-[#0f172a]/60 backdrop-blur-md border border-white/5 rounded-3xl p-6 shadow-xl">
-            <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
-              <h3 className="font-bold text-base text-white flex items-center gap-2">
-                <Wallet className="w-5 h-5 text-emerald-400" /> የቅርብ ክፍያዎች
-              </h3>
-              <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full animate-pulse">
-                Live
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              {recentTransactions.length === 0 && (
-                <p className="text-sm text-gray-400">እስካሁን ምንም ክፍያ የለም...</p>
-              )}
-              {recentTransactions.map((tx) => (
-                <div key={tx.id} className="p-4 bg-gray-900/40 rounded-2xl border border-white/5 hover:border-white/10 transition-colors space-y-2">
-                  <div className="flex justify-between items-center text-xs font-bold text-white">
-                    <span className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400">
-                        {tx.user?.fullName?.charAt(0) || tx.user?.email?.charAt(0) || "?"}
-                      </div>
-                      <span className="truncate max-w-[100px]">{tx.user?.fullName || tx.user?.email || "Unknown User"}</span>
+        {/* ─── RECENT PAYMENTS ─── */}
+        <section className="space-y-4 rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+          <h2 className="flex items-center gap-2 text-sm font-black text-white"><CreditCard className="h-4 w-4 text-emerald-300" /> የቅርብ ክፍያዎች</h2>
+          {recentTransactions.length === 0 && <p className="py-6 text-center text-sm text-slate-400">ገና ክፍያ የለም</p>}
+          <div className="space-y-3">
+            {recentTransactions.map((tx) => (
+              <div key={tx.id} className="space-y-2 rounded-2xl border border-white/5 bg-black/20 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-xs font-black text-white">
+                      {tx.user?.fullName?.charAt(0) || tx.user?.email?.charAt(0) || "?"}
                     </span>
-                    <span className="text-emerald-400 text-sm font-black">+{tx.amount / 100} ETB</span>
+                    <span className="truncate text-xs font-semibold text-white">{tx.user?.fullName || tx.user?.email || "Unknown User"}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[10px] text-gray-400 font-medium pl-8">
-                    <span className="truncate max-w-[120px]">{tx.course?.title || "Unknown Course"}</span>
-                    <span className="flex items-center gap-1 text-sky-400 bg-sky-400/10 px-2 py-0.5 rounded">
-                      <CreditCard className="w-3 h-3" /> {tx.status}
-                    </span>
-                  </div>
+                  <span className="shrink-0 text-sm font-black text-emerald-400">+{tx.amount / 100} ETB</span>
                 </div>
-              ))}
-            </div>
+                <div className="flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                  <span className="truncate">{tx.course?.title || "Unknown Course"}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 text-slate-300"><CreditCard className="h-3 w-3" /> {tx.status}</span>
+                </div>
+              </div>
+            ))}
           </div>
-
-        </div>
-
+        </section>
       </div>
 
-      {/* --- ADD COURSE MODAL (Server Controlled via URL) --- */}
+      {/* ─── ADD COURSE MODAL ─── */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-[#050b14]/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-white/10 rounded-[2rem] max-w-lg w-full p-8 shadow-2xl relative animate-in zoom-in-95 fade-in duration-200">
-            
-            <Link
-              href="/admin"
-              className="absolute top-6 right-6 text-gray-500 hover:text-white bg-gray-800/50 hover:bg-rose-500/20 p-2 rounded-full transition-colors focus:outline-none"
-            >
-              <X className="w-5 h-5" />
-            </Link>
-
-            <div className="mb-6">
-              <h3 className="text-xl font-black text-white mb-1">አዲስ ኮርስ መፍጠሪያ</h3>
-              <p className="text-xs text-gray-400 font-medium">የአዲሱን ኮርስ ዝርዝር መረጃዎች እዚህ ያስገቡ</p>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
+          <div className="w-full max-w-md space-y-5 rounded-3xl border border-white/10 bg-[#0c1322] p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="text-sm font-black text-white">አዲስ ኮርስ ጨምር</h3>
+              <Link href="/admin" aria-label="ዝጋ" className="text-slate-400 hover:text-white"><X className="h-5 w-5" /></Link>
             </div>
-
-            <form action={addCourse} className="space-y-5">
-              <div className="space-y-2">
-                <label className="text-xs text-gray-300 font-bold uppercase tracking-wide">የኮርሱ ርዕስ (Course Title)</label>
-                <input
-                  type="text"
-                  name="title"
-                  required
-                  placeholder="እ.ኤ.አ. Advanced Web Development"
-                  className="w-full bg-[#050b14]/50 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-gray-600"
-                />
+            <form action={addCourse} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">የኮርስ ርዕስ</label>
+                <input name="title" required minLength={3} maxLength={120} placeholder="ለምሳሌ፡ Python for Beginners" className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
               </div>
-
-              <div className="grid grid-cols-2 gap-5">
-                <div className="space-y-2">
-                  <label className="text-xs text-gray-300 font-bold uppercase tracking-wide">ካቴጎሪ (Category)</label>
-                  <select
-                    name="category"
-                    className="w-full bg-[#050b14]/50 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all appearance-none"
-                  >
-                    <option value="Mobile Dev">Mobile Dev</option>
-                    <option value="AI Tech">AI Tech</option>
-                    <option value="Aviation">Aviation</option>
-                    <option value="Web Development">Web Development</option>
-                  </select>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs text-gray-300 font-bold uppercase tracking-wide">ዋጋ (Price in ETB)</label>
-                  <input
-                    type="number"
-                    name="price"
-                    required
-                    placeholder="1500"
-                    className="w-full bg-[#050b14]/50 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-gray-600"
-                  />
-                </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">ምድብ</label>
+                <select name="category" className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60">
+                  <option value="Mobile Dev">Mobile Dev</option>
+                  <option value="AI Tech">AI Tech</option>
+                  <option value="Aviation">Aviation</option>
+                  <option value="Web Development">Web Development</option>
+                </select>
               </div>
-
-              <button
-                type="submit"
-                className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-sm transition-all shadow-[0_0_20px_rgba(99,102,241,0.3)] hover:shadow-[0_0_30px_rgba(99,102,241,0.5)] mt-4 active:scale-95 flex items-center justify-center gap-2"
-              >
-                <Plus className="w-5 h-5" /> ኮርሱን መዝግብ እና አሳትም
-              </button>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">ዋጋ (ETB)</label>
+                <input name="price" type="number" min={0} max={1000000} step={1} required placeholder="0 = ነፃ" className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
+              </div>
+              <div className="flex gap-3 pt-1">
+                <Link href="/admin" className="flex-1 rounded-xl bg-white/5 py-2.5 text-center text-xs font-bold text-slate-300 hover:bg-white/10">ሰርዝ</Link>
+                <button type="submit" className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 py-2.5 text-xs font-bold text-white hover:from-indigo-500 hover:to-fuchsia-500">ኮርሱን ጨምር</button>
+              </div>
             </form>
-
           </div>
         </div>
       )}
-
-    </div>
+    </main>
   );
 }
