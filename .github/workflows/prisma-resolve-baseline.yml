@@ -1,0 +1,28 @@
+name: Prisma resolve baseline (manual)
+
+# ✋ በእጅ ብቻ። ዳታቤዙን አይቀይርም — የ _prisma_migrations ታሪኩን ብቻ ይመዘግባል
+# (ዳታቤዙ ቀድሞ ከ0_init ጋር ይዛመዳል፤ drift.sql ባዶ ነበር)።
+
+on:
+  workflow_dispatch:
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Mark 0_init as applied (history only)
+        env:
+          DATABASE_URL: ${{ secrets.DIRECT_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: npx prisma migrate resolve --applied 0_init
+      - name: Verify history
+        env:
+          DATABASE_URL: ${{ secrets.DIRECT_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: npx prisma migrate status
