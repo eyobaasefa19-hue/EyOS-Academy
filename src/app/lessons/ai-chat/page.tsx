@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "../../../lib/supabase"; 
-import { Send, Bot, User, ArrowLeft, Loader2 } from "lucide-react";
+import { Send, Bot, User, ArrowLeft, Loader2, Mic, Volume2, VolumeX } from "lucide-react";
 
 export default function AIChatLesson() {
   const router = useRouter();
@@ -22,6 +22,50 @@ export default function AIChatLesson() {
   const [showXpAlert, setShowXpAlert] = useState(false); 
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // ─── ድምጽ (ነጻ የአሳሽ ችሎታ) ───
+  const [listening, setListening] = useState(false);
+  const [voiceOk, setVoiceOk] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    const W = window as any;
+    setVoiceOk(!!(W.SpeechRecognition || W.webkitSpeechRecognition));
+  }, []);
+
+  // መልስ ሲመጣ በድምጽ ያነብበዋል (ከነቃ ብቻ)
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (!autoSpeak || !last || last.sender !== "ai" || !window.speechSynthesis) return;
+    const plain = String(last.text).replace(/[*_#`>~]/g, " ").replace(/\s+/g, " ").trim();
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(plain));
+  }, [messages, autoSpeak]);
+
+  const toggleMic = () => {
+    const W = window as any;
+    const SR = W.SpeechRecognition || W.webkitSpeechRecognition;
+    if (!SR) return;
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (ev: any) => {
+      const t: string = ev.results[0][0].transcript;
+      setInput((prev) => (prev ? prev + " " : "") + t);
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    recognitionRef.current = rec;
+    rec.start();
+    setListening(true);
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -157,6 +201,29 @@ export default function AIChatLesson() {
       <div className="w-full bg-slate-900/95 backdrop-blur-xl border-t border-slate-800/80 shrink-0 shadow-[0_-10px_40px_rgba(0,0,0,0.3)] z-10">
         <div className="p-3 md:p-4 max-w-3xl mx-auto">
           <form onSubmit={handleSendMessage} className="relative flex items-end gap-2 bg-slate-950/50 p-1.5 rounded-3xl border border-slate-800 focus-within:border-slate-600 focus-within:ring-2 focus-within:ring-slate-800/50 transition-all duration-300">
+            {voiceOk && (
+              <button
+                type="button"
+                onClick={toggleMic}
+                aria-label={listening ? "ማዳመጥ አቁም" : "በድምጽ ጻፍ"}
+                className={`shrink-0 mb-1.5 ml-1.5 w-[38px] h-[38px] rounded-full flex items-center justify-center transition-all ${
+                  listening ? "bg-rose-600 text-white animate-pulse" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                <Mic className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setAutoSpeak((v) => !v)}
+              aria-pressed={autoSpeak}
+              aria-label="መልሱን በድምጽ ስማ"
+              className={`shrink-0 mb-1.5 ml-1 w-[38px] h-[38px] rounded-full flex items-center justify-center transition-all ${
+                autoSpeak ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+              }`}
+            >
+              {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
             <input 
               type="text"
               value={input}
