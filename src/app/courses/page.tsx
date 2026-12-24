@@ -323,7 +323,7 @@ export default function CourseCatalogPage() {
                     </div>
 
                     <Link
-                      href={course.id.startsWith("eyoslingua-") ? `/library/${course.id}` : `/courses/${course.id}`}
+                      href={course.id.startsWith("eyoslingua-") || course.id === "ai-prompt-engineering" ? `/library/${course.id}` : `/courses/${course.id}`}
                       className="block rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 py-3 text-center text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98]"
                     >
                       ኮርሱን ይመልከቱ →

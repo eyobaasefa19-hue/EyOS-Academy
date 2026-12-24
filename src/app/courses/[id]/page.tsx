@@ -254,6 +254,11 @@ export default function CourseDetailPage() {
     };
   }, [courseId]);
 
+  // ትምህርቶቹ በቤተ-መጽሐፍ ገጽ ላይ ናቸው — ወደዚያ ይዛወራል
+  useEffect(() => {
+    if (courseId === "ai-prompt-engineering") router.replace("/library/ai-prompt-engineering");
+  }, [courseId, router]);
+
   if (!course) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#090d16] px-6 pt-24 text-center text-white">
