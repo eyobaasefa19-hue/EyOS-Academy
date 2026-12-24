@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 // --- TYPES (ለብቻው ፋይል እንዳይፈልግ እዚሁ አካትተነዋል) ---
@@ -182,6 +182,20 @@ export default function CourseCatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
+  // የትምህርት ብዛት ከDB (ካልተሳካ የቋሚው ቁጥር ይቀራል)
+  const [lessonCounts, setLessonCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/catalog/counts")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((data: Record<string, number>) => {
+        if (!cancelled && data && typeof data === "object") setLessonCounts(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toggleBookmark = (id: string) => {
     setBookmarkedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -294,7 +308,7 @@ export default function CourseCatalogPage() {
 
                     <div className="grid grid-cols-3 gap-2 border-y border-white/10 py-3 text-center text-[11px] text-slate-400">
                       <span>⏱ {course.duration}</span>
-                      <span>📚 {course.lessonsCount} ትምህርት</span>
+                      <span>📚 {lessonCounts[course.id] ?? course.lessonsCount} ትምህርት</span>
                       <span>👥 {course.studentsCount}</span>
                     </div>
 
