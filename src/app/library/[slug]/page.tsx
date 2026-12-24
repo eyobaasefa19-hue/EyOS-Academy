@@ -17,16 +17,28 @@ const META: Record<string, { title: string; subtitle: string }> = {
 };
 
 type VocabRow = { word?: string; meaning?: string; example?: string };
+type ExampleRow = { type?: string; prompt?: string; explanation?: string };
+type QuizRow = { question: string; options: string[]; answer: number; explanation?: string };
+type ExerciseRow = { instruction: string; sampleAnswer?: string } | null;
+
 function parseLessonContent(raw: string | null) {
   try {
     const o = JSON.parse(raw || "{}");
     return {
       description: typeof o.description === "string" ? o.description : "",
+      objectives: Array.isArray(o.objectives) ? (o.objectives as string[]) : [],
       grammar: Array.isArray(o.grammar) ? (o.grammar as string[]) : [],
       vocab: Array.isArray(o.vocab) ? (o.vocab as VocabRow[]) : [],
+      examples: Array.isArray(o.examples) ? (o.examples as ExampleRow[]) : [],
+      exercise: (o.exercise || null) as ExerciseRow,
+      commonMistakes: Array.isArray(o.commonMistakes) ? (o.commonMistakes as string[]) : [],
+      quiz: Array.isArray(o.quiz) ? (o.quiz as QuizRow[]) : [],
     };
   } catch {
-    return { description: "", grammar: [] as string[], vocab: [] as VocabRow[] };
+    return {
+      description: "", objectives: [] as string[], grammar: [] as string[], vocab: [] as VocabRow[],
+      examples: [] as ExampleRow[], exercise: null as ExerciseRow, commonMistakes: [] as string[], quiz: [] as QuizRow[],
+    };
   }
 }
 
@@ -145,9 +157,31 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
 
                 {c.description && <p className="text-sm leading-relaxed text-slate-400">{c.description}</p>}
 
+                {c.objectives.length > 0 && (
+                  <div className="space-y-1.5 rounded-2xl border border-indigo-400/15 bg-indigo-500/[0.05] p-4">
+                    <p className="text-xs font-bold text-indigo-200">🎯 ዓላማዎች</p>
+                    <ul className="space-y-1 text-xs text-slate-300">
+                      {c.objectives.map((o, j) => (<li key={j}>✓ {o}</li>))}
+                    </ul>
+                  </div>
+                )}
+
                 {c.grammar.map((g, j) => (
                   <p key={j} className="rounded-xl bg-black/30 p-3 text-xs leading-relaxed text-slate-300">{g}</p>
                 ))}
+
+                {c.examples.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold text-emerald-200">📝 ምሳሌዎች</p>
+                    {c.examples.map((ex, j) => (
+                      <div key={j} className="rounded-xl border-l-2 border-emerald-400 bg-emerald-500/5 p-3">
+                        {ex.type && <p className="text-[11px] font-bold text-emerald-300">{ex.type}</p>}
+                        {ex.prompt && <p className="mt-1 text-sm italic text-slate-200">{ex.prompt}</p>}
+                        {ex.explanation && <p className="mt-1 text-xs text-slate-400">{ex.explanation}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {c.vocab.length > 0 && (
                   <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -161,6 +195,42 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
                       </li>
                     ))}
                   </ul>
+                )}
+
+                {c.exercise && (
+                  <details className="rounded-xl bg-black/30 p-4">
+                    <summary className="cursor-pointer text-sm font-semibold text-white">✍️ ልምምድ</summary>
+                    <p className="mt-2 text-sm text-slate-300">{c.exercise.instruction}</p>
+                    {c.exercise.sampleAnswer && (
+                      <p className="mt-2 text-xs text-emerald-300">ናሙና መልስ፦ {c.exercise.sampleAnswer}</p>
+                    )}
+                  </details>
+                )}
+
+                {c.commonMistakes.length > 0 && (
+                  <div className="space-y-1.5 rounded-2xl border border-rose-400/15 bg-rose-500/[0.04] p-4">
+                    <p className="text-xs font-bold text-rose-200">⚠️ የተለመዱ ስህተቶች</p>
+                    <ul className="space-y-1 text-xs text-slate-300">
+                      {c.commonMistakes.map((m, j) => (<li key={j}>• {m}</li>))}
+                    </ul>
+                  </div>
+                )}
+
+                {c.quiz.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold text-amber-200">🧠 ፈተና</p>
+                    {c.quiz.map((q, j) => (
+                      <details key={j} className="rounded-xl bg-black/30 p-3">
+                        <summary className="cursor-pointer text-sm font-semibold text-white">{q.question}</summary>
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-300">
+                          {q.options.map((o) => (<li key={o}>{o}</li>))}
+                        </ul>
+                        <p className="mt-2 text-xs text-emerald-300">
+                          ✅ መልስ፦ {q.options[q.answer]}{q.explanation ? ` — ${q.explanation}` : ""}
+                        </p>
+                      </details>
+                    ))}
+                  </div>
                 )}
 
                 <LessonDoneButton lessonId={l.id} initialDone={done} />
