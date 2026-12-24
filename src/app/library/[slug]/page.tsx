@@ -14,6 +14,7 @@ const META: Record<string, { title: string; subtitle: string }> = {
   "eyoslingua-grammar": { title: "English Grammar Essentials", subtitle: "33 የሰዋስው ክፍሎች" },
   "eyoslingua-vocabulary": { title: "Core English Vocabulary Builder", subtitle: "90 አስፈላጊ ቃላት" },
   "eyoslingua-lessons": { title: "Everyday English Lessons", subtitle: "83 የትምህርት ክፍሎች" },
+  "ai-prompt-engineering": { title: "AI Prompt Engineering", subtitle: "13 ትምህርቶች — ከመሠረታዊ እስከ የላቀ" },
 };
 
 type VocabRow = { word?: string; meaning?: string; example?: string };
@@ -53,7 +54,8 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
   // «Everyday English» ትምህርቶች ከDB + የአሁኑ ተጠቃሚ ሂደት
   let dbLessons: { id: string; title: string; chapterTitle: string | null; order: number; content: string | null }[] = [];
   const doneIds = new Set<string>();
-  if (slug === "eyoslingua-lessons") {
+  const DB_LESSON_SLUGS = ["eyoslingua-lessons", "ai-prompt-engineering"];
+  if (DB_LESSON_SLUGS.includes(slug)) {
     const course = await prisma.course.findUnique({ where: { slug }, select: { id: true } });
     if (course) {
       dbLessons = await prisma.lesson.findMany({
@@ -125,7 +127,7 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
       {slug === "eyoslingua-vocabulary" && <VocabSearch words={vocab} />}
 
       {/* ─── EVERYDAY LESSONS (ከDB) ─── */}
-      {slug === "eyoslingua-lessons" && (
+      {DB_LESSON_SLUGS.includes(slug) && (
         <section className="space-y-5">
           {dbLessons.length === 0 && (
             <p className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-slate-400">
