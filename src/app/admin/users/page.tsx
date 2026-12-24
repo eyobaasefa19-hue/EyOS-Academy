@@ -1,34 +1,45 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "../../../lib/prisma";
 import { requireAdminPage } from "../../../lib/auth";
-import eyosLingua from "../../../data/eyoslingua.json";
+import { LESSON_PACKS, type LessonItem } from "../../../lib/lesson-packs";
 
 
 /** P2-02: የ Eyob Lingua ትምህርቶችን ወደ Lesson ሠንጠረዥ አስገባ (idempotent)። Admin ብቻ። */
 async function seedLessons() {
   "use server";
   await requireAdminPage();
-  const course = await prisma.course.findUnique({ where: { slug: "eyoslingua-lessons" } });
-  if (!course) return;
-  const lessons = (eyosLingua as { lessons: { title: string; level: string; desc: string; grammar: string[]; vocab: unknown[] }[] }).lessons;
-  for (let i = 0; i < lessons.length; i++) {
-    const l = lessons[i];
-    const order = i + 1;
-    const fields = {
-      title: l.title,
-      chapterTitle: l.level || null,
-      duration: null,
-      content: JSON.stringify({ description: l.desc || "", grammar: l.grammar || [], vocab: l.vocab || [] }),
-      videoUrl: null,
-      order,
-      isFreePreview: true,
-      courseId: course.id,
-    };
-    const existing = await prisma.lesson.findFirst({ where: { courseId: course.id, order } });
-    if (existing) {
-      await prisma.lesson.update({ where: { id: existing.id }, data: fields });
-    } else {
-      await prisma.lesson.create({ data: fields });
+  // ሁሉም ፓኬጆች (ኮርስ slug → ትምህርቶች)። ኮርሱ DB ውስጥ ከሌለ ይዘለላል።
+  for (const [slug, lessons] of Object.entries(LESSON_PACKS)) {
+    const course = await prisma.course.findUnique({ where: { slug } });
+    if (!course) continue;
+    for (let i = 0; i < lessons.length; i++) {
+      const l: LessonItem = lessons[i];
+      const order = i + 1;
+      const fields = {
+        title: l.title,
+        chapterTitle: l.level || null,
+        duration: null,
+        content: JSON.stringify({
+          description: l.desc || "",
+          objectives: l.objectives || [],
+          grammar: l.grammar || [],
+          vocab: l.vocab || [],
+          examples: l.examples || [],
+          exercise: l.exercise || null,
+          commonMistakes: l.commonMistakes || [],
+          quiz: l.quiz || [],
+        }),
+        videoUrl: null,
+        order,
+        isFreePreview: true,
+        courseId: course.id,
+      };
+      const existing = await prisma.lesson.findFirst({ where: { courseId: course.id, order } });
+      if (existing) {
+        await prisma.lesson.update({ where: { id: existing.id }, data: fields });
+      } else {
+        await prisma.lesson.create({ data: fields });
+      }
     }
   }
   revalidatePath("/admin/users");
