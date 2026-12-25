@@ -109,6 +109,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
     return NextResponse.json({ success: true, checkoutUrl });
   } catch (error) {
+    const msg = error instanceof Error ? error.message : '';
+    // ክፍያ ገና ካልነቃ (ቁልፍ የለም) — ተማሪው «እንደገና ይሞክሩ» እንዳያይ ግልጽ መልዕክት
+    if (msg.includes('not configured')) {
+      return NextResponse.json({ error: 'ክፍያው ገና አልነቃም፤ በቅርቡ ይገኛል።', code: 'PAYMENTS_DISABLED' }, { status: 503 });
+    }
     console.error('Checkout error:', error);
     return NextResponse.json({ error: 'ክፍያውን መጀመር አልተቻለም፤ እንደገና ይሞክሩ።' }, { status: 500 });
   }
