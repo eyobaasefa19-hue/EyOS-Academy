@@ -39,7 +39,10 @@
           "explanation": "ዳታ ማስቀመጥ፣ ማንበብ እና ማረጋገጥ"
         }
       ],
-      "exercise": "ለራስህ የምትገነባውን አፕ ዓላማና ዋና ባህሪያት በ3 ዓረፍተ ነገር ጻፍ።",
+      "exercise": {
+        "instruction": "ለራስህ የምትገነባውን አፕ ዓላማና ዋና ባህሪያት በ3 ዓረፍተ ነገር ጻፍ።",
+        "sampleAnswer": ""
+      },
       "commonMistakes": [
         "Flutter ከWeb ጋር ተመሳሳይ ነው ብሎ ማሰብ (ለሞባይል ዋናው ኮድ ነው)",
         "ሙሉውን ኮርስ በአንድ ቀን ለመጨረስ መሞከር"
@@ -91,7 +94,10 @@
           "explanation": "ዝግጁነቱን ይፈትሻል፤ ምልክት ያላቸውን ነገሮች አስተካክል"
         }
       ],
-      "exercise": "flutter doctor ን አሂድ፣ ያልተሟሉ ነገሮችን ዝርዝር ጻፍ።",
+      "exercise": {
+        "instruction": "flutter doctor ን አሂድ፣ ያልተሟሉ ነገሮችን ዝርዝር ጻፍ።",
+        "sampleAnswer": ""
+      },
       "commonMistakes": [
         "በSDK ቦታ ውስጥ ክፍተቶች ወይም ፋይሎች መቀየር",
         "የዝግጁነት ችግሮችን ሳይፈታ መቀጠል"
@@ -143,7 +149,10 @@
           "explanation": "ፕሮጀክት ፈጥረህ በመሣሪያ ላይ ታሂዳለህ"
         }
       ],
-      "exercise": "ፕሮጀክት ፍጠር፣ main.dart ውስጥ ጽሑፍህን ቀይር፣ hot reload አድርግ።",
+      "exercise": {
+        "instruction": "ፕሮጀክት ፍጠር፣ main.dart ውስጥ ጽሑፍህን ቀይር፣ hot reload አድርግ።",
+        "sampleAnswer": ""
+      },
       "commonMistakes": [
         "lib/ ውጭ ኮድ መጻፍ",
         "pubspec.yaml ሳይሻሻል packages መጠቀም ይሞክራል"
@@ -200,7 +209,10 @@
           "explanation": "RLS ያበራል፤ ፖሊሲ ከሌለ ዳታ አይነበብም"
         }
       ],
-      "exercise": "ለማስታወሻ አፕ ሠንጠረዥ ንድፍ ጻፍ (አምዶች፣ ዓይነቶች፣ ቁልፎች)።",
+      "exercise": {
+        "instruction": "ለማስታወሻ አፕ ሠንጠረዥ ንድፍ ጻፍ (አምዶች፣ ዓይነቶች፣ ቁልፎች)።",
+        "sampleAnswer": ""
+      },
       "commonMistakes": [
         "RLS ሳያበሩ ዳታ ማጋለጥ",
         "service_role key ን በአፕ ኮድ ውስጥ ማስቀመጥ"
@@ -252,7 +264,10 @@
           "explanation": "በኢሜይልና የይለፍ ቃል ይገባል"
         }
       ],
-      "exercise": "የመመዝገብ እና የመግባት ፍሰት ዲያግራም ሳል (ቀላል ደረጃዎች)።",
+      "exercise": {
+        "instruction": "የመመዝገብ እና የመግባት ፍሰት ዲያግራም ሳል (ቀላል ደረጃዎች)።",
+        "sampleAnswer": ""
+      },
       "commonMistakes": [
         "የይለፍ ቃል በገጽ ላይ በግልጽ ማሳየት",
         "በማረጋገጫ ፈንታ ብቻ በUI ላይ መደበቅ (ደህንነት አይሰጥም)"
@@ -304,7 +319,10 @@
           "explanation": "ለውጥ ሲመጣ ዝርዝሩን ያድሳል"
         }
       ],
-      "exercise": "ለማስታወሻ አፕ ዝርዝር ማሳያ ጻፍ፤ አዲስ ማስታወሻ ሲጨመር በቅጽበት እንዲታይ አድርግ።",
+      "exercise": {
+        "instruction": "ለማስታወሻ አፕ ዝርዝር ማሳያ ጻፍ፤ አዲስ ማስታወሻ ሲጨመር በቅጽበት እንዲታይ አድርግ።",
+        "sampleAnswer": ""
+      },
       "commonMistakes": [
         "የStream ምዝገባን አለመዝጋት (ሜሞሪ ይፈስሳል)",
         "የመጫኛና የስህተት ሁኔታ አለማሳየት"
