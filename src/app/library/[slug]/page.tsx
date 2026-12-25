@@ -85,12 +85,24 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
         <a href="/courses" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-300 hover:text-white">← ኮርሶች</a>
         <div className="space-y-2">
           <span className="inline-block rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-indigo-200">
-            English Lessons
+            {slug === "flutter-mobile-mastery" ? "Mobile Dev" : slug === "ai-prompt-engineering" ? "AI Tech" : "English Lessons"}
           </span>
           <h1 className="text-2xl font-black tracking-tight text-white md:text-3xl">{meta.title}</h1>
           <p className="text-sm text-slate-400">{meta.subtitle}</p>
         </div>
-        <div><EnrollButton slug={slug} /></div>
+        <div>
+          {slug === "flutter-mobile-mastery" ? (
+            // ከፋይ ኮርስ: ምዝገባና ክፍያ በኮርሱ ዝርዝር ገጽ ላይ ብቻ
+            <a
+              href="/courses/flutter-mobile-mastery"
+              className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:from-indigo-500 hover:to-fuchsia-500"
+            >
+              ኮርሱን ይመዝገቡ (999 ETB) →
+            </a>
+          ) : (
+            <EnrollButton slug={slug} />
+          )}
+        </div>
         <p className="rounded-2xl border border-white/5 bg-black/30 p-4 text-xs leading-relaxed text-slate-400">
           💡 ምክር፦ እያንዳንዱን ክፍል አንብብ፣ ጥያቄውን ራስህ ለመመለስ ሞክር፣ ከዚያ «መልሱን አሳይ» ጠቅ አድርግ።
         </p>
