@@ -1,5 +1,6 @@
 import eyosLingua from "../data/eyoslingua.json";
 import aiPrompt from "../data/lesson-packs/ai-prompt-engineering.json";
+import flutter from "../data/lesson-packs/flutter-mobile-mastery.json";
 
 export type QuizQuestion = {
   question: string;
@@ -36,4 +37,5 @@ export type LessonItem = {
 export const LESSON_PACKS: Record<string, LessonItem[]> = {
   "eyoslingua-lessons": (eyosLingua as { lessons: LessonItem[] }).lessons,
   "ai-prompt-engineering": (aiPrompt as { lessons: LessonItem[] }).lessons,
+  "flutter-mobile-mastery": (flutter as { lessons: LessonItem[] }).lessons,
 };
