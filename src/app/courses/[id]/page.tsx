@@ -12,6 +12,9 @@ import {
 /** ለየትኞቹ ኮርሶች የትምህርት ማጫወቻ (learn page) አለ */
 const LEARN_READY = ["flutter-mobile-mastery", "aviation-logistics-pro"];
 
+/** ትምህርቶቻቸው በቤተ-መጽሐፍ ገጽ ላይ ያሉ ኮርሶች (ምዝገባው እዚህ ይቀራል) */
+const LESSONS_IN_LIBRARY = ["flutter-mobile-mastery", "ai-prompt-engineering"];
+
 // --- Types ---
 interface Lesson {
   id: string;
@@ -477,6 +480,15 @@ export default function CourseDetailPage() {
                   ወደ ዳሽቦርድ →
                 </Link>
               </div>
+            )}
+
+            {LESSONS_IN_LIBRARY.includes(course.id) && (
+              <Link
+                href={`/library/${course.id}`}
+                className="block rounded-2xl border border-indigo-400/30 bg-indigo-500/10 py-3 text-center text-sm font-bold text-indigo-200 hover:bg-indigo-500/20"
+              >
+                ትምህርቶቹን ቤተ-መጽሐፍ ውስጥ ይመልከቱ →
+              </Link>
             )}
 
             <div className="space-y-3 border-t border-white/10 pt-6">
