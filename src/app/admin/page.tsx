@@ -76,10 +76,25 @@ export default async function AdminDashboardPage({
     if (!ALLOWED_CATEGORIES.includes(category)) return;
     if (!Number.isFinite(price) || price < 0 || price > 1_000_000) return;
 
-    // አዲሱን ኮርስ ወደ Prisma ማስገባት
+    // slug ከርዕሱ (ለምሳሌ "Python for Beginners" → "python-for-beginners")
+    // ልዩ እንዲሆን ካለ -2፣ -3 ይጨመራል። ላቲን ፊደል ከሌለው የጊዜ ማህተም ይሆናል።
+    const base = title
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || `course-${Date.now()}`;
+    let slug = base;
+    for (let n = 2; await prisma.course.findUnique({ where: { slug }, select: { id: true } }); n++) {
+      slug = `${base}-${n}`;
+    }
+
+    // አዲሱን ኮርስ ወደ Prisma ማስገባት (slug አሁን ተካቷል)
     await prisma.course.create({
       data: {
         title,
+        slug,
         category,
         price,
         description: "አዲስ ኮርስ - ማብራሪያ ገና አልገባለትም", // በ Schema ግዴታ ስለሆነ
