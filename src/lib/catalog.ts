@@ -43,7 +43,7 @@ export const CATALOG: Record<string, CatalogCourse> = {
     subtitle: "ከስልክህ ላይ ሆነህ ፕሮፌሽናል ሞባይል አፕሊኬሽኖችን መገንባት ተማር",
     description: "በአንድ ስማርት ስልክ ብቻ Flutter እና Supabaseን በመጠቀም የራስህን አፕሊኬሽኖች ገንብተህ Vercel እና App Stores ላይ የመልቀቅ ሙሉ ሂደት።",
     category: "Mobile Development",
-    price: 999,
+    price: 0, // ለጊዜው ነፃ (ውሳኔ)
   },
   "ai-prompt-engineering": {
     slug: "ai-prompt-engineering",
@@ -59,6 +59,6 @@ export const CATALOG: Record<string, CatalogCourse> = {
     subtitle: "የአየር መንገድ የካርጎ አሰራር፣ የ ULD አያያዝ፣ የበረራ ጭነት እና Ground Equipment (GSE) ኦፕሬሽን ጥልቅ ሙያዊ ስልጠና",
     description: "የአየር መንገድ የካርጎ ፍሰት፣ Air Waybill (AWB) እና Manifest ሰነዶች አሰራር፣ ULDs፣ Weight & Balance እና HAZMAT ደንቦች።",
     category: "Aviation & Logistics",
-    price: 1500,
+    price: 0, // ለጊዜው ነፃ (ውሳኔ)
   },
 };

@@ -91,17 +91,7 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
           <p className="text-sm text-slate-400">{meta.subtitle}</p>
         </div>
         <div>
-          {slug === "flutter-mobile-mastery" ? (
-            // ከፋይ ኮርስ: ምዝገባና ክፍያ በኮርሱ ዝርዝር ገጽ ላይ ብቻ
-            <a
-              href="/courses/flutter-mobile-mastery"
-              className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:from-indigo-500 hover:to-fuchsia-500"
-            >
-              ኮርሱን ይመዝገቡ (999 ETB) →
-            </a>
-          ) : (
-            <EnrollButton slug={slug} />
-          )}
+          <EnrollButton slug={slug} />
         </div>
         <p className="rounded-2xl border border-white/5 bg-black/30 p-4 text-xs leading-relaxed text-slate-400">
           💡 ምክር፦ እያንዳንዱን ክፍል አንብብ፣ ጥያቄውን ራስህ ለመመለስ ሞክር፣ ከዚያ «መልሱን አሳይ» ጠቅ አድርግ።
