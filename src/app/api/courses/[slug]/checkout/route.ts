@@ -6,6 +6,7 @@ import { requireUser, authErrorResponse } from '../../../../../lib/auth';
 import { rateLimit } from '../../../../../lib/rate-limit';
 import { CATALOG } from '../../../../../lib/catalog';
 import { initializeTransaction } from '../../../../../lib/chapa';
+import { PAYMENTS_ENABLED } from '../../../../../lib/payments';
 
 export const runtime = 'nodejs';
 
@@ -29,6 +30,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   const { slug } = await params;
   const entry = CATALOG[slug];
   if (!entry) return NextResponse.json({ error: 'ኮርሱ አልተገኘም' }, { status: 404 });
+  if (entry.price > 0 && !PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: 'ክፍያው ገና አልነቃም፤ በቅርቡ ይገኛል።', code: 'PAYMENTS_DISABLED' }, { status: 503 });
+  }
 
   try {
     const course = await prisma.course.upsert({
