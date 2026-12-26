@@ -482,7 +482,7 @@ export default function CourseDetailPage() {
             {isEnrolled && (
               <div className="space-y-2">
                 {hasLearnPage && (
-                  <Link href={`/courses/${course.id}/learn`} className="block rounded-2xl bg-emerald-600 py-3 text-center text-sm font-bold text-white hover:bg-emerald-500">
+                  <Link href={LESSONS_IN_LIBRARY.includes(course.id) ? `/library/${course.id}` : `/courses/${course.id}/learn`} className="block rounded-2xl bg-emerald-600 py-3 text-center text-sm font-bold text-white hover:bg-emerald-500">
                     ትምህርት ጀምር →
                   </Link>
                 )}

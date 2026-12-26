@@ -41,7 +41,7 @@ const LEARN_READY = ["flutter-mobile-mastery", "aviation-logistics-pro"];
 
 /** ቀጥል የሚወስድበት አድራሻ */
 function resumeHref(course: CourseItem): string {
-  if (course.id.startsWith("eyoslingua-") || course.id === "ai-prompt-engineering") {
+  if (course.id.startsWith("eyoslingua-") || course.id === "ai-prompt-engineering" || course.id === "flutter-mobile-mastery") {
     return `/library/${course.id}${course.resumeOrder ? `#lesson-${course.resumeOrder}` : ""}`;
   }
   if (LEARN_READY.includes(course.id)) return `/courses/${course.id}/learn`;
