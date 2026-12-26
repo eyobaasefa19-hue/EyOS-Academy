@@ -44,7 +44,7 @@ const MOCK_COURSES: Course[] = [
     description: "በአንድ ስማርት ስልክ ብቻ Flutter እና Supabaseን በመጠቀም የራስህን አፕሊኬሽኖች ገንብተህ Vercel እና Stores ላይ የመልቀቅ ሙሉ ሂደት።",
     thumbnail: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=800&auto=format&fit=crop",
     category: "Web Tech", // 🌟 የተስተካከለ: ከ "Mobile Development" ወደ "Web Tech" ተቀይሯል
-    price: 999,
+    price: 0,
     rating: 4.9,
     reviewsCount: 128,
     studentsCount: 1420,
@@ -92,7 +92,7 @@ const MOCK_COURSES: Course[] = [
     description: "የአየር መንገድ Cargo Manifest፣ የ ULD አይነቶች (AKE, PAG, PMC)፣ የአውሮፕላን Weight & Balance፣ የ Hazardous Materials (HAZMAT) ህጎች፣ እና የ GSE (High Loaders, Tug Tractors, Belt Loaders) ደህንነቱ የተጠበቀ ኦፕሬሽን ጥልቅ ሙያዊ ትምህርት።",
     thumbnail: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800&auto=format&fit=crop",
     category: "Aviation & Logistics",
-    price: 1500,
+    price: 0,
     rating: 5.0,
     reviewsCount: 210,
     studentsCount: 2300,
