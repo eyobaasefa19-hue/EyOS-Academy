@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PAYMENTS_ENABLED } from "../../../lib/payments";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -305,7 +306,16 @@ export default function CourseDetailPage() {
     }
   };
 
-  const enrollLabel = isEnrolling ? "በመመዝገብ ላይ…" : isEnrolled ? "✓ ተመዝግበዋል" : course.price === 0 ? "ነፃ ይመዝገቡ" : "አሁኑኑ ይመዝገቡ";
+  const paymentsOff = course.price > 0 && !PAYMENTS_ENABLED;
+  const enrollLabel = isEnrolling
+    ? "በመመዝገብ ላይ…"
+    : isEnrolled
+      ? "✓ ተመዝግበዋል"
+      : paymentsOff
+        ? "ክፍያ በቅርቡ ይጀመራል"
+        : course.price === 0
+          ? "ነፃ ይመዝገቡ"
+          : "አሁኑኑ ይመዝገቡ";
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#060a14] pb-28 text-slate-200 md:pb-16">
@@ -462,7 +472,7 @@ export default function CourseDetailPage() {
 
             <button
               onClick={handleEnroll}
-              disabled={isEnrolling || isEnrolled}
+              disabled={isEnrolling || isEnrolled || paymentsOff}
               className="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-all hover:from-indigo-500 hover:to-fuchsia-500 active:scale-[0.98] disabled:opacity-60"
             >
               {enrollLabel}
@@ -513,7 +523,7 @@ export default function CourseDetailPage() {
           </div>
           <button
             onClick={handleEnroll}
-            disabled={isEnrolling || isEnrolled}
+            disabled={isEnrolling || isEnrolled || paymentsOff}
             className="rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-6 py-3 text-xs font-bold text-white disabled:opacity-60"
           >
             {enrollLabel}
