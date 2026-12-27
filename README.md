@@ -61,3 +61,47 @@ npm run build       # prisma generate && next build
 - **ቻቱ «የግንኙነት ችግር» ይላል** → `DATABASE_URL` / `GEMINI_API_KEY` ን ያረጋግጡ፤ Vercel logs ይመልከቱ።
 - **ምዝገባ 404** → የቅርብ ጊዜ ቅርንጫፍ `main` ላይ መሆኑን ያረጋግጡ።
 - **Build በfonts ይወድቃል** → ፎንቶች አሁን ከስርዓቱ ይመጣሉ፤ Google fetch የለም።
+
+---
+
+## 🔄 ወቅታዊ ሁኔታ (2026-12)
+
+### ትምህርቶች (Lesson packs)
+- ትምህርቶች ከ`src/data/lesson-packs/<course-slug>.json` ይመጣሉ፤ ዝርዝሩ `src/lib/lesson-packs.ts` ውስጥ ነው።
+- ቅርጸቱ `lesson-pack-template.json` ላይ ይታያል (ዓላማ፣ ሰዋስው፣ ቃላት፣ ምሳሌ፣ ልምምድ፣ የተለመዱ ስህተቶች፣ ፈተና)።
+- የገቡት ፓኬጆች፦ `eyoslingua-lessons` (83)፣ `ai-prompt-engineering` (13)፣ `flutter-mobile-mastery` (6)።
+- ለማስገባት፦ Admin → ተጠቃሚዎችና ሚናዎች → 📚 አዝራሩን **አንድ ጊዜ** ይጫኑ። ድግግሞሽ ቢሆን ያዘምናል፣ አይባዛም።
+- ⚠️ ኮርሱ DB ውስጥ **slug** ሊኖረው ይገባል (Admin የሚፈጥረው ኮርስ slug ይሰጠዋል)።
+- ⚠️ ይዘቱ በአስተማሪ/ባለሙያ መከለስ አለበት (`_status` መስክ ላይ «DRAFT» ይላል)። **Aviation** ገና ይዘት የለውም።
+
+### ክፍያ (Payments)
+- `src/lib/payments.ts` → `PAYMENTS_ENABLED = false` ነው። ከፋይ ኮርሶች ምዝገባ ይዘጋል፣ ነፃ ኮርሶች ይሠራሉ።
+- ሌላ የክፍያ አቅራቢ (ለምሳሌ Telebirr ወይም Chapa) ሲረጋገጥ፦ የአቅራቢውን ቁልፍ በVercel ያስገቡ → `PAYMENTS_ENABLED = true` ያድርጉ → Redeploy።
+- ⚠️ ቀደም ሲል `CHAPA_SECRET_KEY` ተጠቅሞ የ`Invalid API key` ስህተት ነበር፤ ንግዱ የKYC ማረጋገጫ ገና አልጨረሰም።
+- ዋጋዎች ለጊዜው ነፃ ናቸው (Flutter፣ Aviation)። ዋጋ ሲመለስ `src/lib/catalog.ts` እና የኮርስ ገጾቹን ያዘምኑ።
+
+### ደህንነት (Security)
+- የማይግሬሽን ታሪክ፦ `0_init` (መሠረት) እና `1_security_hardening` (RLS በ`_prisma_migrations`፣ `handle_new_user` ላይ EXECUTE ማንሳት፣ `search_path`)።
+- ማይግሬሽን ለማድረግ **`prisma migrate dev`** ለአዲስ ለውጥ፣ **`prisma migrate deploy`** ለዳታቤዝ ማዘመን ብቻ ይጠቀሙ።
+- ⚠️ Supabase «Leaked password protection» በFree ፕላን ላይ ይገኝ **የለም** (Pro ይፈልጋል)። የይለፍ ቃል ርዝማኔ 8 ተደርጓል።
+- የጥያቄ ገደብ (rate limit) በDB ነው (`RateLimit` ሠንጠረዥ)። ዳታቤዙ ቢወድቅ ጥያቄዎችን **ይፈቅዳል** (fail-open)።
+- API routes ሁሉ auth ወይም origin ጥበቃ አላቸው፣ ከ`payments/verify` በስተቀር (Chapa callback፣ በንድፍ)።
+
+### አድሚን (Admin)
+- `/admin` — ስታቲስቲክስ፣ ኮርሶች፣ የቅርብ ክፍያዎች፣ አዲስ ኮርስ (slug ራሱ ይፈጠራል)።
+- `/admin/users` — ሚና መቀየር (ራስዎን ከAdmin ማውረድ አይቻልም)፣ የትምህርት ፓኬጆች መጫኛ።
+
+### ቤተ-መጽሐፍ እና ኮርሶች
+- `/library/<slug>` — ትምህርቶች ከDB፣ ሂደት፣ «ጨርሻለሁ» (+15 XP)፣ ፈተና፣ ልምምድ።
+- `/courses/<slug>` — የኮርስ ዝርዝር፣ ምዝገባ። ትምህርቶቹ ያሏቸው ኮርሶች ወደ ቤተ-መጽሐፉ አገናኝ አላቸው።
+- ሕዝብ የሚያያቸው ቁጥሮች `/api/catalog/counts` (ቁጥር ብቻ፣ ምንም የግል ዳታ የለም)።
+
+### የሙከራ ዳታ
+- የሙከራ ኮርሶች (`python-for-beginners*`) ተሰርዘዋል።
+- ⚠️ `EyOS_Academy_Interview_Tracker_Filled_Sample.xlsx` **ሰው ሠራሽ** ነው፣ ለውሳኔ አትጠቀሙበት።
+
+### ቀጣይ ሥራ (ክፍት)
+1. Aviation ይዘት — ለኤርፖርት ኦፕሬሽን ባለሙያ።
+2. ክፍያ — የአቅራቢ ውሳኔ (D2)።
+3. Career Path — የማረጋገጫ ቃለ-መጠይቅ ውጤት ከእውነተኛ ሰዎች በኋላ ብቻ።
+4. ሁሉንም ገጾች በስልክ መፈተሽ (የሙከራ ዝርዝር)።
