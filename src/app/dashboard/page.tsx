@@ -49,8 +49,8 @@ function resumeHref(course: CourseItem): string {
 }
 
 const CORE_MODULES: CoreModule[] = [
-  { id: "grammar", title: "Grammar & Basics", desc: "ሰዋሰው እና መሠረታዊ የዓረፍተ ነገር አወቃቀር", icon: <PenTool className="w-5 h-5" />, href: "/lessons/grammar", tint: "from-sky-500 to-blue-600" },
-  { id: "vocab", title: "Vocabulary Builder", desc: "ቃላትን ለማጠናከር እና ለማስታወስ", icon: <BookOpen className="w-5 h-5" />, href: "/lessons/vocabulary", tint: "from-violet-500 to-purple-600" },
+  { id: "grammar", title: "Grammar & Basics", desc: "ሰዋሰው እና መሠረታዊ የዓረፍተ ነገር አወቃቀር", icon: <PenTool className="w-5 h-5" />, href: "/library/eyoslingua-grammar", tint: "from-sky-500 to-blue-600" },
+  { id: "vocab", title: "Vocabulary Builder", desc: "ቃላትን ለማጠናከር እና ለማስታወስ", icon: <BookOpen className="w-5 h-5" />, href: "/library/eyoslingua-vocabulary", tint: "from-violet-500 to-purple-600" },
   { id: "ai-tutor", title: "AI Chat Tutor", desc: "ከAI ጋር በመወያየት በቀጥታ ተለማመዱ", icon: <MessageSquare className="w-5 h-5" />, href: "/lessons/ai-chat", tint: "from-emerald-500 to-teal-600" },
   { id: "practical", title: "Practical Hub", desc: "የንግግር፣ የጽሑፍ እና የዕለት ተዕለት ክህሎት", icon: <Mic className="w-5 h-5" />, href: "/lessons/practical-hub", tint: "from-amber-500 to-orange-600" },
 ];
