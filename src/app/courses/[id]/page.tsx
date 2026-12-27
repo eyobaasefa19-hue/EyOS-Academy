@@ -122,7 +122,7 @@ const COURSES_DB: Record<string, CourseDetail> = {
       "ብጁ AI Video/Media Processing Workflows መፍጠር"
     ],
     thumbnail: "https://images.unsplash.com/photo-1677442136019-21780efad99a?q=80&w=1200&auto=format&fit=crop",
-    category: "Artificial Intelligence",
+    category: "AI & Tech",
     price: 0,
     rating: 4.8,
     reviewsCount: 94,

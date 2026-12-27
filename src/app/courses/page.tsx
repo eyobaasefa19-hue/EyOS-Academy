@@ -43,7 +43,7 @@ const MOCK_COURSES: Course[] = [
     subtitle: "ከስልክህ ላይ ሆነህ ፕሮፌሽናል ሞባይል አፕሊኬሽኖችን መገንባት ተማር",
     description: "በአንድ ስማርት ስልክ ብቻ Flutter እና Supabaseን በመጠቀም የራስህን አፕሊኬሽኖች ገንብተህ Vercel እና Stores ላይ የመልቀቅ ሙሉ ሂደት።",
     thumbnail: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=800&auto=format&fit=crop",
-    category: "Web Tech", // 🌟 የተስተካከለ: ከ "Mobile Development" ወደ "Web Tech" ተቀይሯል
+    category: "Mobile Development",
     price: 0,
     rating: 4.9,
     reviewsCount: 128,
@@ -68,7 +68,7 @@ const MOCK_COURSES: Course[] = [
     description: "የ System Prompts፣ Few-Shot Prompting የላቁ ስልቶችን በመጠቀም በ AI Media (Midjourney, Sora) ከፍተኛ ጥራት ያላቸውን አሴቶች መፍጠር እና API በማገናኘት ብጁ የቪዲዮ/ምስል አውቶሜሽን መገንባት የሚያስተምር ሙሉ ኮርስ።",
     // 🌟 የተስተካከለው የ AI ፎቶ ሊንክ (Working Thumbnail)
     thumbnail: "https://images.unsplash.com/photo-1677442136019-21780efad99a?w=800&auto=format&fit=crop&q=80",
-    category: "Artificial Intelligence",
+    category: "AI & Tech",
     price: 0,
     rating: 4.8,
     reviewsCount: 94,
@@ -175,8 +175,8 @@ const MOCK_COURSES: Course[] = [
   },
 ];
 
-// 🌟 የተስተካከለ: "Mobile Development" የሚለውን አውጥተን ቀጥታ "Web Tech" አድርገነዋል
-const CATEGORIES = ["All", "Web Tech", "Artificial Intelligence", "Aviation & Logistics", "English Lessons"];
+// ምድቦች ከDB/ካታሎግ ጋር ይጣጣማሉ (ማጣሪያው ተመሳሳይ ስሞች ይጠቀማል)
+const CATEGORIES = ["All", "Mobile Development", "AI & Tech", "Aviation & Logistics", "English Lessons"];
 
 export default function CourseCatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
