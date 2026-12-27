@@ -154,7 +154,7 @@ export default function SpeakingPractice() {
             <h2 className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent mb-4">
               {currentWord.word}
             </h2>
-            <p className="text-sm text-gray-500 mb-8">{currentWord.meaning}</p>
+            <p className="text-sm text-gray-400 mb-8">{currentWord.meaning}</p>
 
             <div className="flex justify-center gap-6 mb-8">
               <button 
@@ -241,7 +241,7 @@ export default function SpeakingPractice() {
               disabled={isClaiming}
               className={`w-full py-4 rounded-xl font-bold text-lg transition-all shadow-lg ${
                 isClaiming
-                  ? "bg-gray-800 text-gray-500 cursor-not-allowed"
+                  ? "bg-gray-800 text-gray-400 cursor-not-allowed"
                   : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:scale-105 text-white"
               }`}
             >

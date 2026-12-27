@@ -73,16 +73,16 @@ export default function SignUp() {
             <div className="space-y-2">
               <label className="block text-xs font-semibold text-slate-300">ኢሜይል (Email)</label>
               <div className="group relative">
-                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-500 transition-colors group-focus-within:text-indigo-300"><Mail className="h-4 w-4" /></span>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@gmail.com" className="w-full rounded-2xl border border-white/10 bg-black/30 py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-slate-600 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/60" required />
+                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400 transition-colors group-focus-within:text-indigo-300"><Mail className="h-4 w-4" /></span>
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@gmail.com" className="w-full rounded-2xl border border-white/10 bg-black/30 py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/60" required />
               </div>
             </div>
             <div className="space-y-2">
               <label className="block text-xs font-semibold text-slate-300">የይለፍ ቃል (Password)</label>
               <div className="group relative">
-                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-500 transition-colors group-focus-within:text-indigo-300"><Lock className="h-4 w-4" /></span>
-                <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="ቢያንስ 6 ፊደላት/ቁጥሮች" className="w-full rounded-2xl border border-white/10 bg-black/30 py-3.5 pl-11 pr-12 text-sm text-white placeholder:text-slate-600 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/60" required />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "ይለፍ ቃሉን ደብቅ" : "ይለፍ ቃሉን አሳይ"} className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-500 transition-colors hover:text-slate-200">
+                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400 transition-colors group-focus-within:text-indigo-300"><Lock className="h-4 w-4" /></span>
+                <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="ቢያንስ 6 ፊደላት/ቁጥሮች" className="w-full rounded-2xl border border-white/10 bg-black/30 py-3.5 pl-11 pr-12 text-sm text-white placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/60" required />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "ይለፍ ቃሉን ደብቅ" : "ይለፍ ቃሉን አሳይ"} className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 transition-colors hover:text-slate-200">
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
               </div>
@@ -108,7 +108,7 @@ export default function SignUp() {
             <Link href="/login" className="font-bold text-indigo-300 hover:text-white">ይግቡ</Link>
           </p>
         </div>
-        <p className="mt-6 text-center text-[11px] text-slate-500">© {new Date().getFullYear()} EyOS Academy</p>
+        <p className="mt-6 text-center text-[11px] text-slate-400">© {new Date().getFullYear()} EyOS Academy</p>
       </div>
     </div>
   );

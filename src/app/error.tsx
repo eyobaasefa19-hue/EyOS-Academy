@@ -17,7 +17,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <div className="space-y-2">
           <h1 className="text-xl font-black text-white sm:text-2xl">ይቅርታ፣ የሆነ ችግር ተፈጥሯል</h1>
           <p className="text-sm leading-relaxed text-slate-400">እባክዎ እንደገና ይሞክሩ። ችግሩ ከቀጠለ ገጹን ዳግም ይክፈቱ።</p>
-          {error.digest && <p className="pt-1 font-mono text-[11px] text-slate-600">ref: {error.digest}</p>}
+          {error.digest && <p className="pt-1 font-mono text-[11px] text-slate-400">ref: {error.digest}</p>}
         </div>
         <button
           onClick={() => reset()}

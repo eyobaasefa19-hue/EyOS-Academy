@@ -47,7 +47,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/5">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col sm:flex-row justify-between gap-2 text-[11px] text-slate-500">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col sm:flex-row justify-between gap-2 text-[11px] text-slate-400">
           <p>© {year} EyOS Academy. ሁሉም መብቶች የተጠበቁ ናቸው።</p>
           <p>ለኢትዮጵያ ተማሪዎች በፍቅር የተሠራ</p>
         </div>

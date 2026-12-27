@@ -237,7 +237,7 @@ export default function AIChatLesson() {
             <button 
               type="submit"
               disabled={isTyping || !input.trim()}
-              className="absolute right-2.5 bottom-2.5 w-[38px] h-[38px] rounded-full bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 flex items-center justify-center text-white transition-all duration-200 active:scale-90 shadow-md disabled:shadow-none"
+              className="absolute right-2.5 bottom-2.5 w-[38px] h-[38px] rounded-full bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-400 flex items-center justify-center text-white transition-all duration-200 active:scale-90 shadow-md disabled:shadow-none"
             >
               {isTyping ? (
                 <Loader2 className="w-4 h-4 animate-spin text-slate-400" />

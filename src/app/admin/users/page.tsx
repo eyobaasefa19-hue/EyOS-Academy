@@ -84,7 +84,7 @@ export default async function AdminUsersPage() {
             <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-white truncate">{u.fullName || u.email}</p>
-                <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                <p className="text-xs text-slate-400 truncate">{u.email}</p>
               </div>
               <form action={setRole} className="flex items-center gap-2">
                 <input type="hidden" name="id" value={u.id} />
@@ -96,7 +96,7 @@ export default async function AdminUsersPage() {
                   {u.role}
                 </span>
                 {u.id === me.id ? (
-                  <span className="text-xs text-slate-500">(እርስዎ)</span>
+                  <span className="text-xs text-slate-400">(እርስዎ)</span>
                 ) : (
                   <button
                     name="role"

@@ -234,7 +234,7 @@ export default function Navbar() {
                   key={link.path}
                   onClick={(e) => go(link.path, e)}
                   className={`flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 transition-all ${
-                    active ? 'text-indigo-300' : 'text-slate-500 hover:text-slate-300'
+                    active ? 'text-indigo-300' : 'text-slate-400 hover:text-slate-300'
                   }`}
                 >
                   <span className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${active ? 'bg-indigo-500/20' : ''}`}>

@@ -192,7 +192,7 @@ export default async function AdminDashboardPage({
                   </div>
                   <span className="shrink-0 text-sm font-black text-emerald-400">+{tx.amount / 100} ETB</span>
                 </div>
-                <div className="flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                <div className="flex items-center justify-between gap-3 text-[11px] text-slate-400">
                   <span className="truncate">{tx.course?.title || "Unknown Course"}</span>
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 text-slate-300"><CreditCard className="h-3 w-3" /> {tx.status}</span>
                 </div>

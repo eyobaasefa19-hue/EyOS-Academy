@@ -441,10 +441,10 @@ export default function CourseDetailPage() {
                       className="flex w-full items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-white/[0.04]"
                     >
                       <span className="flex items-center gap-3">
-                        {open ? <ChevronUp className="h-5 w-5 text-indigo-300" /> : <ChevronDown className="h-5 w-5 text-slate-500" />}
+                        {open ? <ChevronUp className="h-5 w-5 text-indigo-300" /> : <ChevronDown className="h-5 w-5 text-slate-400" />}
                         <span className="text-sm font-bold text-slate-100 sm:text-base">{chapter.title}</span>
                       </span>
-                      <span className="hidden text-xs text-slate-500 sm:block">{chapter.lessons.length} ትምህርቶች</span>
+                      <span className="hidden text-xs text-slate-400 sm:block">{chapter.lessons.length} ትምህርቶች</span>
                     </button>
 
                     {open && (
@@ -452,7 +452,7 @@ export default function CourseDetailPage() {
                         {chapter.lessons.map((lesson) => (
                           <li key={lesson.id} className="group flex items-center justify-between gap-3 rounded-xl p-3 hover:bg-white/[0.04]">
                             <span className="flex min-w-0 items-center gap-3">
-                              <PlayCircle className="h-4 w-4 shrink-0 text-slate-500 transition-colors group-hover:text-indigo-300" />
+                              <PlayCircle className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-indigo-300" />
                               <span className="truncate text-sm text-slate-300 group-hover:text-white">{lesson.title}</span>
                               {lesson.isFreePreview && (
                                 <span className="hidden shrink-0 rounded-md border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 sm:inline-block">
@@ -460,7 +460,7 @@ export default function CourseDetailPage() {
                                 </span>
                               )}
                             </span>
-                            <span className="shrink-0 text-xs text-slate-500">{lesson.duration}</span>
+                            <span className="shrink-0 text-xs text-slate-400">{lesson.duration}</span>
                           </li>
                         ))}
                       </ul>
@@ -489,7 +489,7 @@ export default function CourseDetailPage() {
               <div className="mt-1 flex items-end gap-3">
                 <span className="text-4xl font-black text-white">{priceLabel}</span>
                 {course.discountPrice && (
-                  <span className="mb-1 text-base text-slate-500 line-through">{priceLabel}</span>
+                  <span className="mb-1 text-base text-slate-400 line-through">{priceLabel}</span>
                 )}
               </div>
             </div>
