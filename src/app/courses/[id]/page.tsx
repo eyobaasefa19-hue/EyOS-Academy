@@ -307,6 +307,20 @@ export default function CourseDetailPage() {
   };
 
   const paymentsOff = course.price > 0 && !PAYMENTS_ENABLED;
+  // የትምህርት ብዛት ከDB (ካለ)፤ ካልሆነ የቋሚው ዋጋ ይቀራል
+  const [liveCounts, setLiveCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/catalog/counts")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((data: Record<string, number>) => {
+        if (!cancelled && data && typeof data === "object") setLiveCounts(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const enrollLabel = isEnrolling
     ? "በመመዝገብ ላይ…"
     : isEnrolled
@@ -404,7 +418,7 @@ export default function CourseDetailPage() {
           <section className="space-y-4">
             <div className="flex items-end justify-between">
               <h2 className="text-xl font-black text-white">የኮርሱ ይዘት</h2>
-              <span className="text-xs text-slate-400">{course.lessonsCount} ትምህርቶች • {course.duration}</span>
+              <span className="text-xs text-slate-400">{(liveCounts[course.id] || course.lessonsCount)} ትምህርቶች • {course.duration}</span>
             </div>
             <div className="divide-y divide-white/5 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
               {course.chapters.map((chapter) => {

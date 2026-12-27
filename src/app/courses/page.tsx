@@ -308,7 +308,7 @@ export default function CourseCatalogPage() {
 
                     <div className="grid grid-cols-3 gap-2 border-y border-white/10 py-3 text-center text-[11px] text-slate-400">
                       <span>⏱ {course.duration}</span>
-                      <span>📚 {lessonCounts[course.id] ?? course.lessonsCount} ትምህርት</span>
+                      <span>📚 {(lessonCounts[course.id] || course.lessonsCount)} ትምህርት</span>
                       <span>👥 {course.studentsCount}</span>
                     </div>
 
