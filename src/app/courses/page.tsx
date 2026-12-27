@@ -225,7 +225,7 @@ export default function CourseCatalogPage() {
           </p>
 
           <div className="relative mt-7 max-w-md">
-            <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
@@ -233,7 +233,7 @@ export default function CourseCatalogPage() {
               placeholder="ኮርስ ይፈልጉ…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-2xl border border-white/10 bg-black/30 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
+              className="w-full rounded-2xl border border-white/10 bg-black/30 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
             />
           </div>
         </section>
@@ -296,7 +296,7 @@ export default function CourseCatalogPage() {
                   <div className="flex flex-1 flex-col gap-4 p-5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-amber-300">★ {course.rating}
-                        <span className="text-slate-500"> ({course.reviewsCount})</span>
+                        <span className="text-slate-400"> ({course.reviewsCount})</span>
                       </span>
                       <span className="rounded-full bg-white/5 px-2.5 py-1 text-slate-300">{course.difficulty}</span>
                     </div>
@@ -325,7 +325,7 @@ export default function CourseCatalogPage() {
                       <div className="text-right">
                         {course.discountPrice ? (
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] text-slate-500 line-through">{isFree ? "ነፃ" : `${course.price} ETB`}</span>
+                            <span className="text-[11px] text-slate-400 line-through">{isFree ? "ነፃ" : `${course.price} ETB`}</span>
                             <span className="text-sm font-black text-emerald-300">{course.discountPrice} ETB</span>
                           </div>
                         ) : (

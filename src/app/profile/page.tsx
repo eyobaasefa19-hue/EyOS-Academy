@@ -327,9 +327,9 @@ export default function ProfilePage() {
             <div className="flex items-center gap-5">
               <LevelRing percent={profile.levelProgressPercent || 0} level={profile.currentLevel || 1} />
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs"><Trophy className="h-3.5 w-3.5 text-amber-300" /><span className="font-bold text-white">{profile.xpPoints ?? 0}</span><span className="text-slate-500">XP</span></div>
-                <div className="flex items-center gap-2 text-xs"><Flame className="h-3.5 w-3.5 text-orange-400" /><span className="font-bold text-white">{profile.streakDays ?? 0}</span><span className="text-slate-500">ቀን streak</span></div>
-                <div className="flex items-center gap-2 text-xs"><Coins className="h-3.5 w-3.5 text-yellow-300" /><span className="font-bold text-white">{profile.coins ?? 0}</span><span className="text-slate-500">ሳንቲም</span></div>
+                <div className="flex items-center gap-2 text-xs"><Trophy className="h-3.5 w-3.5 text-amber-300" /><span className="font-bold text-white">{profile.xpPoints ?? 0}</span><span className="text-slate-400">XP</span></div>
+                <div className="flex items-center gap-2 text-xs"><Flame className="h-3.5 w-3.5 text-orange-400" /><span className="font-bold text-white">{profile.streakDays ?? 0}</span><span className="text-slate-400">ቀን streak</span></div>
+                <div className="flex items-center gap-2 text-xs"><Coins className="h-3.5 w-3.5 text-yellow-300" /><span className="font-bold text-white">{profile.coins ?? 0}</span><span className="text-slate-400">ሳንቲም</span></div>
               </div>
             </div>
           </div>
@@ -380,7 +380,7 @@ export default function ProfilePage() {
                           {course.thumbnail ? (
                             <Image src={course.thumbnail} alt="" fill className="object-cover" unoptimized />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-slate-500"><BookOpen className="h-5 w-5" /></div>
+                            <div className="flex h-full w-full items-center justify-center text-slate-400"><BookOpen className="h-5 w-5" /></div>
                           )}
                         </div>
                         <div className="min-w-0">
@@ -480,7 +480,7 @@ export default function ProfilePage() {
                   {editAvatarUrl ? (
                     <Image src={editAvatarUrl} alt="ቅድመ-እይታ" fill className="object-cover" unoptimized />
                   ) : (
-                    <Camera className="absolute inset-0 m-auto h-8 w-8 text-slate-500" />
+                    <Camera className="absolute inset-0 m-auto h-8 w-8 text-slate-400" />
                   )}
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-indigo-400/30 bg-indigo-500/10 px-3 py-2 text-xs font-bold text-indigo-200 hover:bg-indigo-500/20">

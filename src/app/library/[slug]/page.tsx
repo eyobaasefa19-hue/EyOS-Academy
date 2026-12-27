@@ -196,7 +196,7 @@ export default async function LibraryCoursePage({ params }: { params: Promise<{ 
                           <span className="font-semibold text-white">{v.word}</span>
                           <span className="text-emerald-300"> — {v.meaning}</span>
                         </p>
-                        {v.example && <p className="mt-1 text-xs text-slate-500">{v.example}</p>}
+                        {v.example && <p className="mt-1 text-xs text-slate-400">{v.example}</p>}
                       </li>
                     ))}
                   </ul>

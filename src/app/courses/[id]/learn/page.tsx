@@ -445,7 +445,7 @@ export default function CourseLearningPage() {
               <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 text-xs p-6 text-center space-y-2">
                 <span className="text-2xl">📖</span>
                 <p className="font-semibold text-white">{activeLesson.title}</p>
-                <p className="text-gray-500 max-w-sm">ይህ ትምህርት የቪዲዮ ፋይል የለውም። ከታች ያለውን የትምህርት ፅሁፍ ያንብቡ።</p>
+                <p className="text-gray-400 max-w-sm">ይህ ትምህርት የቪዲዮ ፋይል የለውም። ከታች ያለውን የትምህርት ፅሁፍ ያንብቡ።</p>
               </div>
             )}
           </div>
@@ -574,7 +574,7 @@ export default function CourseLearningPage() {
                     >
                       <span className="flex-1">• {note.text}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-gray-500">{note.timestamp}</span>
+                        <span className="text-[10px] text-gray-400">{note.timestamp}</span>
                         <button
                           onClick={() => handleDeleteNote(note.id)}
                           className="text-rose-400 hover:text-rose-300 text-[10px] font-bold cursor-pointer"
@@ -586,7 +586,7 @@ export default function CourseLearningPage() {
                     </div>
                   ))}
                   {savedNotes.length === 0 && (
-                    <p className="text-xs text-gray-500 text-center py-4">
+                    <p className="text-xs text-gray-400 text-center py-4">
                       ምንም የተቀመጠ ማስታወሻ የለም።
                     </p>
                   )}
@@ -655,7 +655,7 @@ export default function CourseLearningPage() {
                                   ✓
                                 </span>
                               )}
-                              <span className="text-[10px] text-gray-500">{lesson.duration}</span>
+                              <span className="text-[10px] text-gray-400">{lesson.duration}</span>
                             </div>
                           </button>
                         );

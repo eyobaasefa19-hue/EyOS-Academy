@@ -272,7 +272,7 @@ export default function ProDashboard() {
                   <div className="min-w-0 flex-1">
                     <h3 className="text-sm sm:text-base font-bold text-white flex items-center justify-between gap-2">
                       {mod.title}
-                      <ChevronRight className="w-4 h-4 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-white" />
+                      <ChevronRight className="w-4 h-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-white" />
                     </h3>
                     <p className="mt-1 text-xs text-slate-400 leading-relaxed">{mod.desc}</p>
                   </div>
@@ -296,7 +296,7 @@ export default function ProDashboard() {
 
           {courses.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
-              <Target className="w-8 h-8 text-slate-500 mx-auto" />
+              <Target className="w-8 h-8 text-slate-400 mx-auto" />
               <p className="mt-3 text-sm text-slate-300">ገና ምንም ኮርስ አልተመዘገቡም</p>
               <Link href="/courses" className="mt-4 inline-block text-sm font-bold text-indigo-300 hover:text-white">ኮርሶችን ይመልከቱ →</Link>
             </div>
@@ -333,7 +333,7 @@ export default function ProDashboard() {
                         <PlayCircle className="w-4 h-4" /> ቀጥል
                       </Link>
                     ) : (
-                      <span className="mt-auto inline-flex items-center justify-center rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-500 cursor-not-allowed">
+                      <span className="mt-auto inline-flex items-center justify-center rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-400 cursor-not-allowed">
                         በቅርቡ ይገኛል
                       </span>
                     )}
@@ -346,7 +346,7 @@ export default function ProDashboard() {
 
         {/* ─── FOOTER ACTIONS ─── */}
         <div className="flex items-center justify-between border-t border-white/10 pt-6">
-          <p className="text-[11px] text-slate-500">EyOS Academy · Built for Ethiopian learners</p>
+          <p className="text-[11px] text-slate-400">EyOS Academy · Built for Ethiopian learners</p>
           <button onClick={handleSignOut} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors">
             <LogOut className="w-4 h-4" /> ውጣ
           </button>
