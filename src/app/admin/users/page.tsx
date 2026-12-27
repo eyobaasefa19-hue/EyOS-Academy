@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "../../../lib/prisma";
 import { requireAdminPage } from "../../../lib/auth";
@@ -53,7 +54,20 @@ async function setRole(formData: FormData) {
   const role = String(formData.get("role") ?? "");
   if (!id || (role !== "STUDENT" && role !== "ADMIN")) return;
   if (id === me.id && role !== "ADMIN") return;
-  await prisma.userProfile.update({ where: { id }, data: { role } });
+  const before = await prisma.userProfile.findUnique({ where: { id }, select: { role: true } });
+  await prisma.$transaction([
+    prisma.userProfile.update({ where: { id }, data: { role } }),
+    prisma.adminAuditLog.create({
+      data: {
+        id: randomUUID(),
+        actorId: me.id,
+        action: "SET_ROLE",
+        targetId: id,
+        before: before?.role ?? null,
+        after: role,
+      },
+    }),
+  ]);
   revalidatePath("/admin/users");
 }
 
