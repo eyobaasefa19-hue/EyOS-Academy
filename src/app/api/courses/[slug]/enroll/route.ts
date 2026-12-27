@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../../lib/prisma';
 import { requireUser, authErrorResponse } from '../../../../../lib/auth';
 import { rateLimit } from '../../../../../lib/rate-limit';
-import { CATALOG } from '../../../../../lib/catalog';
+import { decideEnrollment } from '../../../../../lib/enrollment-rules';
 
 export const runtime = 'nodejs';
 
@@ -27,17 +27,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   }
 
   const { slug } = await params;
-  const entry = CATALOG[slug];
-  if (!entry) {
+  const decision = decideEnrollment(slug);
+  if (decision.kind === 'not_found') {
     return NextResponse.json({ error: 'ኮርሱ አልተገኘም' }, { status: 404 });
   }
-
-  if (entry.price > 0) {
+  if (decision.kind === 'payment_required') {
     return NextResponse.json(
       { error: 'ይህ ኮርስ የክፍያ ስርዓት ገና ስላልተጀመረ አሁን መመዝገብ አይቻልም።', code: 'PAYMENT_REQUIRED' },
       { status: 402 }
     );
   }
+  const entry = decision.entry;
 
   try {
     const course = await prisma.course.upsert({
