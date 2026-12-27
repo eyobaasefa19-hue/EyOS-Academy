@@ -16,6 +16,9 @@ const LEARN_READY = ["flutter-mobile-mastery", "aviation-logistics-pro"];
 /** ትምህርቶቻቸው በቤተ-መጽሐፍ ገጽ ላይ ያሉ ኮርሶች (ምዝገባው እዚህ ይቀራል) */
 const LESSONS_IN_LIBRARY = ["flutter-mobile-mastery", "ai-prompt-engineering"];
 
+/** ይዘቱ ገና ያልተዘጋጀ ኮርሶች — ምዝገባ ይዘጋል */
+const COMING_SOON = ["aviation-logistics-pro"];
+
 // --- Types ---
 interface Lesson {
   id: string;
@@ -306,6 +309,7 @@ export default function CourseDetailPage() {
     }
   };
 
+  const comingSoon = COMING_SOON.includes(course.id);
   const paymentsOff = course.price > 0 && !PAYMENTS_ENABLED;
   // የትምህርት ብዛት ከDB (ካለ)፤ ካልሆነ የቋሚው ዋጋ ይቀራል
   const [liveCounts, setLiveCounts] = useState<Record<string, number>>({});
@@ -321,7 +325,9 @@ export default function CourseDetailPage() {
       cancelled = true;
     };
   }, []);
-  const enrollLabel = isEnrolling
+  const enrollLabel = comingSoon
+    ? "በቅርቡ ይገኛል"
+    : isEnrolling
     ? "በመመዝገብ ላይ…"
     : isEnrolled
       ? "✓ ተመዝግበዋል"
@@ -421,7 +427,11 @@ export default function CourseDetailPage() {
               <span className="text-xs text-slate-400">{(liveCounts[course.id] || course.lessonsCount)} ትምህርቶች • {course.duration}</span>
             </div>
             <div className="divide-y divide-white/5 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
-              {course.chapters.map((chapter) => {
+              {LESSONS_IN_LIBRARY.includes(course.id) ? (
+                <Link href={`/library/${course.id}`} className="block p-5 text-sm font-bold text-indigo-200 hover:bg-white/[0.04]">
+                  ትምህርቶቹን ሙሉ ዝርዝር ቤተ-መጽሐፍ ውስጥ ይመልከቱ →
+                </Link>
+              ) : course.chapters.map((chapter) => {
                 const open = activeChapter === chapter.id;
                 return (
                   <div key={chapter.id}>
@@ -486,7 +496,7 @@ export default function CourseDetailPage() {
 
             <button
               onClick={handleEnroll}
-              disabled={isEnrolling || isEnrolled || paymentsOff}
+              disabled={comingSoon || isEnrolling || isEnrolled || paymentsOff}
               className="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-all hover:from-indigo-500 hover:to-fuchsia-500 active:scale-[0.98] disabled:opacity-60"
             >
               {enrollLabel}
@@ -537,7 +547,7 @@ export default function CourseDetailPage() {
           </div>
           <button
             onClick={handleEnroll}
-            disabled={isEnrolling || isEnrolled || paymentsOff}
+            disabled={comingSoon || isEnrolling || isEnrolled || paymentsOff}
             className="rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-6 py-3 text-xs font-bold text-white disabled:opacity-60"
           >
             {enrollLabel}
