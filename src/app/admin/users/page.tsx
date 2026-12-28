@@ -85,6 +85,12 @@ export default async function AdminUsersPage() {
       <header className="space-y-1">
         <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-400">Admin</p>
         <h1 className="text-2xl font-black text-white">ተጠቃሚዎችና ሚናዎች</h1>
+      <a
+        href="/admin/audit"
+        className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/[0.08]"
+      >
+        📜 የኦዲት መዝገብ ይመልከቱ →
+      </a>
         <p className="text-sm text-slate-400">ለመጨረሻዎቹ 100 ተጠቃሚዎች። ራስዎን ከAdmin ማውረድ አይቻልም።</p>
         <form action={seedLessons} className="pt-3">
           <button className="text-xs font-bold px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
