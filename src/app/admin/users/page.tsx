@@ -101,6 +101,14 @@ export default async function AdminUsersPage() {
                 <p className="text-sm font-bold text-white truncate">{u.fullName || u.email}</p>
                 <p className="text-xs text-slate-400 truncate">{u.email}</p>
               </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`text-[10px] font-bold px-2 py-1 rounded-full ${
+                    u.role === "ADMIN" ? "bg-rose-500/15 text-rose-300" : "bg-slate-500/15 text-slate-300"
+                  }`}
+                >
+                  {u.role}
+                </span>
               {u.id === me.id ? (
                   <span className="text-xs text-slate-400">(እርስዎ)</span>
                 ) : (
@@ -110,6 +118,7 @@ export default async function AdminUsersPage() {
                     label={u.role === "ADMIN" ? "ወደ ተማሪ ቀይር" : "Admin አድርግ"}
                   />
                 )}
+              </div>
             </li>
           ))}
         </ul>
