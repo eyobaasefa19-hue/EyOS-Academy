@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "../../../lib/prisma";
 import { requireAdminPage } from "../../../lib/auth";
+import RoleButton from "./RoleButton";
 import { LESSON_PACKS, type LessonItem } from "../../../lib/lesson-packs";
 
 
@@ -100,27 +101,15 @@ export default async function AdminUsersPage() {
                 <p className="text-sm font-bold text-white truncate">{u.fullName || u.email}</p>
                 <p className="text-xs text-slate-400 truncate">{u.email}</p>
               </div>
-              <form action={setRole} className="flex items-center gap-2">
-                <input type="hidden" name="id" value={u.id} />
-                <span
-                  className={`text-[10px] font-bold px-2 py-1 rounded-full ${
-                    u.role === "ADMIN" ? "bg-rose-500/15 text-rose-300" : "bg-slate-500/15 text-slate-300"
-                  }`}
-                >
-                  {u.role}
-                </span>
-                {u.id === me.id ? (
+              {u.id === me.id ? (
                   <span className="text-xs text-slate-400">(እርስዎ)</span>
                 ) : (
-                  <button
-                    name="role"
-                    value={u.role === "ADMIN" ? "STUDENT" : "ADMIN"}
-                    className="text-xs font-bold px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white"
-                  >
-                    {u.role === "ADMIN" ? "ወደ ተማሪ ቀይር" : "Admin አድርግ"}
-                  </button>
+                  <RoleButton
+                    id={u.id}
+                    nextRole={u.role === "ADMIN" ? "STUDENT" : "ADMIN"}
+                    label={u.role === "ADMIN" ? "ወደ ተማሪ ቀይር" : "Admin አድርግ"}
+                  />
                 )}
-              </form>
             </li>
           ))}
         </ul>
