@@ -41,7 +41,7 @@ const LEARN_READY = ["flutter-mobile-mastery", "aviation-logistics-pro"];
 
 /** ቀጥል የሚወስድበት አድራሻ */
 function resumeHref(course: CourseItem): string {
-  if (course.id.startsWith("eyoslingua-") || course.id === "ai-prompt-engineering" || course.id === "flutter-mobile-mastery") {
+  if (course.id.startsWith("eyoslingua-")) {
     return `/library/${course.id}${course.resumeOrder ? `#lesson-${course.resumeOrder}` : ""}`;
   }
   if (LEARN_READY.includes(course.id)) return `/courses/${course.id}/learn`;
@@ -49,8 +49,8 @@ function resumeHref(course: CourseItem): string {
 }
 
 const CORE_MODULES: CoreModule[] = [
-  { id: "grammar", title: "Grammar & Basics", desc: "ሰዋሰው እና መሠረታዊ የዓረፍተ ነገር አወቃቀር", icon: <PenTool className="w-5 h-5" />, href: "/library/eyoslingua-grammar", tint: "from-sky-500 to-blue-600" },
-  { id: "vocab", title: "Vocabulary Builder", desc: "ቃላትን ለማጠናከር እና ለማስታወስ", icon: <BookOpen className="w-5 h-5" />, href: "/library/eyoslingua-vocabulary", tint: "from-violet-500 to-purple-600" },
+  { id: "grammar", title: "Grammar & Basics", desc: "ሰዋሰው እና መሠረታዊ የዓረፍተ ነገር አወቃቀር", icon: <PenTool className="w-5 h-5" />, href: "/lessons/grammar", tint: "from-sky-500 to-blue-600" },
+  { id: "vocab", title: "Vocabulary Builder", desc: "ቃላትን ለማጠናከር እና ለማስታወስ", icon: <BookOpen className="w-5 h-5" />, href: "/lessons/vocabulary", tint: "from-violet-500 to-purple-600" },
   { id: "ai-tutor", title: "AI Chat Tutor", desc: "ከAI ጋር በመወያየት በቀጥታ ተለማመዱ", icon: <MessageSquare className="w-5 h-5" />, href: "/lessons/ai-chat", tint: "from-emerald-500 to-teal-600" },
   { id: "practical", title: "Practical Hub", desc: "የንግግር፣ የጽሑፍ እና የዕለት ተዕለት ክህሎት", icon: <Mic className="w-5 h-5" />, href: "/lessons/practical-hub", tint: "from-amber-500 to-orange-600" },
 ];
@@ -272,7 +272,7 @@ export default function ProDashboard() {
                   <div className="min-w-0 flex-1">
                     <h3 className="text-sm sm:text-base font-bold text-white flex items-center justify-between gap-2">
                       {mod.title}
-                      <ChevronRight className="w-4 h-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-white" />
+                      <ChevronRight className="w-4 h-4 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-white" />
                     </h3>
                     <p className="mt-1 text-xs text-slate-400 leading-relaxed">{mod.desc}</p>
                   </div>
@@ -296,7 +296,7 @@ export default function ProDashboard() {
 
           {courses.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
-              <Target className="w-8 h-8 text-slate-400 mx-auto" />
+              <Target className="w-8 h-8 text-slate-500 mx-auto" />
               <p className="mt-3 text-sm text-slate-300">ገና ምንም ኮርስ አልተመዘገቡም</p>
               <Link href="/courses" className="mt-4 inline-block text-sm font-bold text-indigo-300 hover:text-white">ኮርሶችን ይመልከቱ →</Link>
             </div>
@@ -333,7 +333,7 @@ export default function ProDashboard() {
                         <PlayCircle className="w-4 h-4" /> ቀጥል
                       </Link>
                     ) : (
-                      <span className="mt-auto inline-flex items-center justify-center rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-400 cursor-not-allowed">
+                      <span className="mt-auto inline-flex items-center justify-center rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-500 cursor-not-allowed">
                         በቅርቡ ይገኛል
                       </span>
                     )}
@@ -346,13 +346,36 @@ export default function ProDashboard() {
 
         {/* ─── FOOTER ACTIONS ─── */}
         <div className="flex items-center justify-between border-t border-white/10 pt-6">
-          <p className="text-[11px] text-slate-400">EyOS Academy · Built for Ethiopian learners</p>
+          <p className="text-[11px] text-slate-500">EyOS Academy · Built for Ethiopian learners</p>
           <button onClick={handleSignOut} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors">
             <LogOut className="w-4 h-4" /> ውጣ
           </button>
         </div>
       </main>
 
+      {/* ─── MOBILE BOTTOM NAV ─── */}
+      <nav className="fixed bottom-0 inset-x-0 md:hidden z-50 border-t border-white/10 bg-[#0a0f1d]/95 backdrop-blur-2xl px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex justify-around items-center max-w-md mx-auto">
+          <Link href="/dashboard" className="flex flex-col items-center gap-1 text-indigo-300">
+            <LayoutDashboard className="w-5 h-5" />
+            <span className="text-[10px] font-semibold">Dashboard</span>
+          </Link>
+          <Link href="/courses" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
+            <BookOpen className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Courses</span>
+          </Link>
+          <Link href="/profile" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
+            <User className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Profile</span>
+          </Link>
+          {isAdmin && (
+            <Link href="/admin" className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-200 transition-colors">
+              <ShieldAlert className="w-5 h-5" />
+              <span className="text-[10px] font-medium">Admin</span>
+            </Link>
+          )}
+        </div>
+      </nav>
     </div>
   );
 }
