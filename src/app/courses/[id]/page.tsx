@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PAYMENTS_ENABLED } from "../../../lib/payments";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -12,12 +11,6 @@ import {
 
 /** ለየትኞቹ ኮርሶች የትምህርት ማጫወቻ (learn page) አለ */
 const LEARN_READY = ["flutter-mobile-mastery", "aviation-logistics-pro"];
-
-/** ትምህርቶቻቸው በቤተ-መጽሐፍ ገጽ ላይ ያሉ ኮርሶች (ምዝገባው እዚህ ይቀራል) */
-const LESSONS_IN_LIBRARY = ["flutter-mobile-mastery", "ai-prompt-engineering"];
-
-/** ይዘቱ ገና ያልተዘጋጀ ኮርሶች — ምዝገባ ይዘጋል */
-const COMING_SOON = ["aviation-logistics-pro"];
 
 // --- Types ---
 interface Lesson {
@@ -74,7 +67,7 @@ const COURSES_DB: Record<string, CourseDetail> = {
     ],
     thumbnail: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=1200&auto=format&fit=crop",
     category: "Mobile Development",
-    price: 0,
+    price: 999,
     rating: 4.9,
     reviewsCount: 128,
     studentsCount: 1420,
@@ -122,7 +115,7 @@ const COURSES_DB: Record<string, CourseDetail> = {
       "ብጁ AI Video/Media Processing Workflows መፍጠር"
     ],
     thumbnail: "https://images.unsplash.com/photo-1677442136019-21780efad99a?q=80&w=1200&auto=format&fit=crop",
-    category: "AI & Tech",
+    category: "Artificial Intelligence",
     price: 0,
     rating: 4.8,
     reviewsCount: 94,
@@ -180,7 +173,7 @@ const COURSES_DB: Record<string, CourseDetail> = {
     ],
     thumbnail: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=1200&auto=format&fit=crop",
     category: "Aviation & Logistics",
-    price: 0,
+    price: 1500,
     rating: 5.0,
     reviewsCount: 210,
     studentsCount: 2300,
@@ -261,11 +254,6 @@ export default function CourseDetailPage() {
     };
   }, [courseId]);
 
-  // ትምህርቶቹ በቤተ-መጽሐፍ ገጽ ላይ ናቸው — ወደዚያ ይዛወራል
-  useEffect(() => {
-    if (courseId === "ai-prompt-engineering") router.replace("/library/ai-prompt-engineering");
-  }, [courseId, router]);
-
   if (!course) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#090d16] px-6 pt-24 text-center text-white">
@@ -309,33 +297,7 @@ export default function CourseDetailPage() {
     }
   };
 
-  const comingSoon = COMING_SOON.includes(course.id);
-  const paymentsOff = course.price > 0 && !PAYMENTS_ENABLED;
-  // የትምህርት ብዛት ከDB (ካለ)፤ ካልሆነ የቋሚው ዋጋ ይቀራል
-  const [liveCounts, setLiveCounts] = useState<Record<string, number>>({});
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/catalog/counts")
-      .then((r) => (r.ok ? r.json() : {}))
-      .then((data: Record<string, number>) => {
-        if (!cancelled && data && typeof data === "object") setLiveCounts(data);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  const enrollLabel = comingSoon
-    ? "በቅርቡ ይገኛል"
-    : isEnrolling
-    ? "በመመዝገብ ላይ…"
-    : isEnrolled
-      ? "✓ ተመዝግበዋል"
-      : paymentsOff
-        ? "ክፍያ በቅርቡ ይጀመራል"
-        : course.price === 0
-          ? "ነፃ ይመዝገቡ"
-          : "አሁኑኑ ይመዝገቡ";
+  const enrollLabel = isEnrolling ? "በመመዝገብ ላይ…" : isEnrolled ? "✓ ተመዝግበዋል" : course.price === 0 ? "ነፃ ይመዝገቡ" : "አሁኑኑ ይመዝገቡ";
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#060a14] pb-28 text-slate-200 md:pb-16">
@@ -424,14 +386,10 @@ export default function CourseDetailPage() {
           <section className="space-y-4">
             <div className="flex items-end justify-between">
               <h2 className="text-xl font-black text-white">የኮርሱ ይዘት</h2>
-              <span className="text-xs text-slate-400">{(liveCounts[course.id] || course.lessonsCount)} ትምህርቶች • {course.duration}</span>
+              <span className="text-xs text-slate-400">{course.lessonsCount} ትምህርቶች • {course.duration}</span>
             </div>
             <div className="divide-y divide-white/5 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
-              {LESSONS_IN_LIBRARY.includes(course.id) ? (
-                <Link href={`/library/${course.id}`} className="block p-5 text-sm font-bold text-indigo-200 hover:bg-white/[0.04]">
-                  ትምህርቶቹን ሙሉ ዝርዝር ቤተ-መጽሐፍ ውስጥ ይመልከቱ →
-                </Link>
-              ) : course.chapters.map((chapter) => {
+              {course.chapters.map((chapter) => {
                 const open = activeChapter === chapter.id;
                 return (
                   <div key={chapter.id}>
@@ -441,10 +399,10 @@ export default function CourseDetailPage() {
                       className="flex w-full items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-white/[0.04]"
                     >
                       <span className="flex items-center gap-3">
-                        {open ? <ChevronUp className="h-5 w-5 text-indigo-300" /> : <ChevronDown className="h-5 w-5 text-slate-400" />}
+                        {open ? <ChevronUp className="h-5 w-5 text-indigo-300" /> : <ChevronDown className="h-5 w-5 text-slate-500" />}
                         <span className="text-sm font-bold text-slate-100 sm:text-base">{chapter.title}</span>
                       </span>
-                      <span className="hidden text-xs text-slate-400 sm:block">{chapter.lessons.length} ትምህርቶች</span>
+                      <span className="hidden text-xs text-slate-500 sm:block">{chapter.lessons.length} ትምህርቶች</span>
                     </button>
 
                     {open && (
@@ -452,7 +410,7 @@ export default function CourseDetailPage() {
                         {chapter.lessons.map((lesson) => (
                           <li key={lesson.id} className="group flex items-center justify-between gap-3 rounded-xl p-3 hover:bg-white/[0.04]">
                             <span className="flex min-w-0 items-center gap-3">
-                              <PlayCircle className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-indigo-300" />
+                              <PlayCircle className="h-4 w-4 shrink-0 text-slate-500 transition-colors group-hover:text-indigo-300" />
                               <span className="truncate text-sm text-slate-300 group-hover:text-white">{lesson.title}</span>
                               {lesson.isFreePreview && (
                                 <span className="hidden shrink-0 rounded-md border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 sm:inline-block">
@@ -460,7 +418,7 @@ export default function CourseDetailPage() {
                                 </span>
                               )}
                             </span>
-                            <span className="shrink-0 text-xs text-slate-400">{lesson.duration}</span>
+                            <span className="shrink-0 text-xs text-slate-500">{lesson.duration}</span>
                           </li>
                         ))}
                       </ul>
@@ -489,14 +447,14 @@ export default function CourseDetailPage() {
               <div className="mt-1 flex items-end gap-3">
                 <span className="text-4xl font-black text-white">{priceLabel}</span>
                 {course.discountPrice && (
-                  <span className="mb-1 text-base text-slate-400 line-through">{priceLabel}</span>
+                  <span className="mb-1 text-base text-slate-500 line-through">{priceLabel}</span>
                 )}
               </div>
             </div>
 
             <button
               onClick={handleEnroll}
-              disabled={comingSoon || isEnrolling || isEnrolled || paymentsOff}
+              disabled={isEnrolling || isEnrolled}
               className="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-all hover:from-indigo-500 hover:to-fuchsia-500 active:scale-[0.98] disabled:opacity-60"
             >
               {enrollLabel}
@@ -506,7 +464,7 @@ export default function CourseDetailPage() {
             {isEnrolled && (
               <div className="space-y-2">
                 {hasLearnPage && (
-                  <Link href={LESSONS_IN_LIBRARY.includes(course.id) ? `/library/${course.id}` : `/courses/${course.id}/learn`} className="block rounded-2xl bg-emerald-600 py-3 text-center text-sm font-bold text-white hover:bg-emerald-500">
+                  <Link href={`/courses/${course.id}/learn`} className="block rounded-2xl bg-emerald-600 py-3 text-center text-sm font-bold text-white hover:bg-emerald-500">
                     ትምህርት ጀምር →
                   </Link>
                 )}
@@ -514,15 +472,6 @@ export default function CourseDetailPage() {
                   ወደ ዳሽቦርድ →
                 </Link>
               </div>
-            )}
-
-            {LESSONS_IN_LIBRARY.includes(course.id) && (
-              <Link
-                href={`/library/${course.id}`}
-                className="block rounded-2xl border border-indigo-400/30 bg-indigo-500/10 py-3 text-center text-sm font-bold text-indigo-200 hover:bg-indigo-500/20"
-              >
-                ትምህርቶቹን ቤተ-መጽሐፍ ውስጥ ይመልከቱ →
-              </Link>
             )}
 
             <div className="space-y-3 border-t border-white/10 pt-6">
@@ -547,7 +496,7 @@ export default function CourseDetailPage() {
           </div>
           <button
             onClick={handleEnroll}
-            disabled={comingSoon || isEnrolling || isEnrolled || paymentsOff}
+            disabled={isEnrolling || isEnrolled}
             className="rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-6 py-3 text-xs font-bold text-white disabled:opacity-60"
           >
             {enrollLabel}
