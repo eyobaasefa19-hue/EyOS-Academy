@@ -76,25 +76,10 @@ export default async function AdminDashboardPage({
     if (!ALLOWED_CATEGORIES.includes(category)) return;
     if (!Number.isFinite(price) || price < 0 || price > 1_000_000) return;
 
-    // slug ከርዕሱ (ለምሳሌ "Python for Beginners" → "python-for-beginners")
-    // ልዩ እንዲሆን ካለ -2፣ -3 ይጨመራል። ላቲን ፊደል ከሌለው የጊዜ ማህተም ይሆናል።
-    const base = title
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || `course-${Date.now()}`;
-    let slug = base;
-    for (let n = 2; await prisma.course.findUnique({ where: { slug }, select: { id: true } }); n++) {
-      slug = `${base}-${n}`;
-    }
-
-    // አዲሱን ኮርስ ወደ Prisma ማስገባት (slug አሁን ተካቷል)
+    // አዲሱን ኮርስ ወደ Prisma ማስገባት
     await prisma.course.create({
       data: {
         title,
-        slug,
         category,
         price,
         description: "አዲስ ኮርስ - ማብራሪያ ገና አልገባለትም", // በ Schema ግዴታ ስለሆነ
@@ -192,7 +177,7 @@ export default async function AdminDashboardPage({
                   </div>
                   <span className="shrink-0 text-sm font-black text-emerald-400">+{tx.amount / 100} ETB</span>
                 </div>
-                <div className="flex items-center justify-between gap-3 text-[11px] text-slate-400">
+                <div className="flex items-center justify-between gap-3 text-[11px] text-slate-500">
                   <span className="truncate">{tx.course?.title || "Unknown Course"}</span>
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 text-slate-300"><CreditCard className="h-3 w-3" /> {tx.status}</span>
                 </div>
