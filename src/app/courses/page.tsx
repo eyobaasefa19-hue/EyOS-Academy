@@ -3,6 +3,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Card } from "../../components/ui/Card";
+import { Badge } from "../../components/ui/Badge";
 
 // --- TYPES (ለብቻው ፋይል እንዳይፈልግ እዚሁ አካትተነዋል) ---
 export type DifficultyLevel = "Beginner" | "Intermediate" | "Advanced" | "All Levels";
@@ -176,7 +178,14 @@ const MOCK_COURSES: Course[] = [
 ];
 
 // ምድቦች ከDB/ካታሎግ ጋር ይጣጣማሉ (ማጣሪያው ተመሳሳይ ስሞች ይጠቀማል)
+
 const CATEGORIES = ["All", "Mobile Development", "AI & Tech", "Aviation & Logistics", "English Lessons"];
+
+// በዝግጅት ላይ ያሉ ኮርሶች — ምዝገባ ይዘጋል (ከኮርስ ገጹ ጋር ወጥ)
+const COMING_SOON = ["aviation-logistics-pro"];
+
+// ትምህርቶቹ በቤተ-መጽሐፍ ገጽ ላይ ያሉ ኮርሶች (ከቀድሞው ደንብ ጋር ተመሳሳይ)
+const OPENS_IN_LIBRARY = (id: string) => id.startsWith("eyoslingua-") || id === "ai-prompt-engineering";
 
 export default function CourseCatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -184,6 +193,7 @@ export default function CourseCatalogPage() {
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   // የትምህርት ብዛት ከDB (ካልተሳካ የቋሚው ቁጥር ይቀራል)
   const [lessonCounts, setLessonCounts] = useState<Record<string, number>>({});
+
   useEffect(() => {
     let cancelled = false;
     fetch("/api/catalog/counts")
@@ -208,48 +218,55 @@ export default function CourseCatalogPage() {
     return matchesCategory && matchesSearch;
   });
 
+  const FOCUS =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+
   return (
-    <div className="relative min-h-screen bg-[#060a14] text-slate-200 overflow-hidden">
+    <div className="relative min-h-screen bg-canvas text-slate-200 overflow-hidden">
       <div className="pointer-events-none absolute -top-48 left-1/3 w-[32rem] h-[32rem] rounded-full bg-indigo-600/15 blur-[130px]" />
       <div className="pointer-events-none absolute top-1/2 -right-48 w-[28rem] h-[28rem] rounded-full bg-fuchsia-600/10 blur-[130px]" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-10">
-        {/* HERO */}
-        <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] backdrop-blur-2xl p-6 sm:p-10 shadow-2xl">
-          <Link href="/dashboard" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-300 hover:text-white transition-colors">
+      <div className="relative mx-auto max-w-7xl space-y-8 px-4 py-8 pb-28 sm:px-6 md:pb-16">
+        {/* ─── HERO ─── */}
+        <section className="rounded-xl3 border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 shadow-2xl backdrop-blur-2xl sm:p-10">
+          <Link href="/dashboard" className={`inline-flex items-center gap-1 rounded text-xs font-semibold text-accent-hover transition-colors hover:text-white ${FOCUS}`}>
             ← ወደ ዳሽቦርድ
           </Link>
-          <h1 className="mt-4 text-3xl sm:text-5xl font-black tracking-tight text-white">የኮርሶች ካታሎግ</h1>
-          <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-400 leading-relaxed">
+          <p className="mt-6 text-[11px] font-bold uppercase tracking-widest text-accent-hover">Catalogue</p>
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-white sm:text-5xl">የኮርሶች ካታሎግ</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
             የቪዲዮ ኮርሶች፣ የተግባር ፕሮጀክቶች እና የብቃት ማረጋገጫ — ለሙያዎ የሚመጥን ኮርስ ይምረጡ።
           </p>
 
-          <div className="relative mt-7 max-w-md">
-            <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <label className="relative mt-7 block max-w-md">
+            <span className="sr-only">ኮርስ ይፈልጉ</span>
+            <svg className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
-              type="text"
+              type="search"
               placeholder="ኮርስ ይፈልጉ…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-2xl border border-white/10 bg-black/30 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 transition"
+              className="w-full rounded-xl2 border border-white/10 bg-inset py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 transition focus:outline-none focus:ring-2 focus:ring-accent/60"
             />
-          </div>
+          </label>
         </section>
 
-        {/* CATEGORY CHIPS */}
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {/* ─── CATEGORY FILTERS ─── */}
+        <div role="group" aria-label="ምድቦች" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((cat) => {
             const active = selectedCategory === cat;
             return (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedCategory(cat)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
+                className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${FOCUS} ${
                   active
                     ? "bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white shadow-lg shadow-indigo-600/30"
-                    : "border border-white/10 bg-white/[0.03] text-slate-400 hover:text-white hover:bg-white/[0.06]"
+                    : "border border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.06] hover:text-white"
                 }`}
               >
                 {cat}
@@ -258,35 +275,37 @@ export default function CourseCatalogPage() {
           })}
         </div>
 
-        {/* GRID */}
+        {/* ─── GRID ─── */}
         {filteredCourses.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {filteredCourses.map((course) => {
               const isBookmarked = bookmarkedIds.includes(course.id);
               const isFree = course.price === 0;
+              const comingSoon = COMING_SOON.includes(course.id);
+              const count = lessonCounts[course.id] || course.lessonsCount;
+              const href = OPENS_IN_LIBRARY(course.id) ? `/library/${course.id}` : `/courses/${course.id}`;
               return (
-                <article
-                  key={course.id}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-indigo-400/30 transition-all duration-300 hover:-translate-y-1 shadow-xl"
-                >
+                <Card key={course.id} padding="none" interactive className="group flex flex-col overflow-hidden rounded-xl3 shadow-xl">
                   {/* THUMBNAIL */}
-                  <div className="relative h-44 w-full overflow-hidden bg-slate-900">
+                  <div className="relative h-44 w-full overflow-hidden bg-inset">
                     <img
                       onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/cover-default.svg"; }}
                       src={course.thumbnail}
-                      alt={course.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      alt=""
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#060a14] via-transparent to-transparent" />
-                    <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/50 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-emerald-300">
-                      {course.category}
-                    </span>
+                    <div className="absolute inset-0 bg-gradient-to-t from-canvas via-transparent to-transparent" />
+                    <div className="absolute left-3 top-3">
+                      <Badge tone="success" className="bg-black/50 backdrop-blur-md">{course.category}</Badge>
+                    </div>
                     <button
+                      type="button"
                       onClick={() => toggleBookmark(course.id)}
-                      aria-label={isBookmarked ? "ከዕልባት አውጣ" : "ዕልባት አድርግ"}
-                      className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/50 backdrop-blur-md p-2 text-white hover:text-indigo-300 transition-colors"
+                      aria-pressed={isBookmarked}
+                      aria-label={isBookmarked ? `${course.title} ከዕልባት አውጣ` : `${course.title} ዕልባት አድርግ`}
+                      className={`absolute right-3 top-3 rounded-full border border-white/15 bg-black/50 p-2 text-white backdrop-blur-md transition-colors hover:text-indigo-300 ${FOCUS}`}
                     >
-                      <svg className={`h-4 w-4 ${isBookmarked ? "fill-indigo-400 text-indigo-400" : "fill-none"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                      <svg className={`h-4 w-4 ${isBookmarked ? "fill-indigo-400 text-indigo-400" : "fill-none"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
                       </svg>
                     </button>
@@ -295,30 +314,31 @@ export default function CourseCatalogPage() {
                   {/* BODY */}
                   <div className="flex flex-1 flex-col gap-4 p-5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-amber-300">★ {course.rating}
+                      <span className="font-semibold text-amber-300" aria-label={`ደረጃ ${course.rating} ከ 5`}>
+                        ★ {course.rating}
                         <span className="text-slate-400"> ({course.reviewsCount})</span>
                       </span>
-                      <span className="rounded-full bg-white/5 px-2.5 py-1 text-slate-300">{course.difficulty}</span>
+                      <Badge tone="neutral">{course.difficulty}</Badge>
                     </div>
 
                     <div>
-                      <h3 className="line-clamp-2 text-base font-bold text-white group-hover:text-indigo-200 transition-colors">{course.title}</h3>
+                      <h3 className="line-clamp-2 text-base font-bold text-white transition-colors group-hover:text-indigo-200">{course.title}</h3>
                       <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">{course.subtitle}</p>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 border-y border-white/10 py-3 text-center text-[11px] text-slate-400">
-                      <span>⏱ {course.duration}</span>
-                      <span>📚 {(lessonCounts[course.id] || course.lessonsCount)} ትምህርት</span>
-                      <span>👥 {course.studentsCount}</span>
-                    </div>
+                    <dl className="grid grid-cols-3 gap-2 border-y border-white/10 py-3 text-center text-[11px] text-slate-400">
+                      <div><dt className="sr-only">ቆይታ</dt><dd>⏱ {course.duration}</dd></div>
+                      <div><dt className="sr-only">ትምህርቶች</dt><dd className="tabular-nums">📚 {count} ትምህርት</dd></div>
+                      <div><dt className="sr-only">ተማሪዎች</dt><dd className="tabular-nums">👥 {course.studentsCount}</dd></div>
+                    </dl>
 
                     <div className="mt-auto flex items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-2">
                         <img
                           onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/cover-default.svg"; }}
                           src={course.instructor.avatar}
-                          alt={course.instructor.name}
-                          className="h-8 w-8 shrink-0 rounded-full border border-indigo-400/30 object-cover"
+                          alt=""
+                          className="h-8 w-8 shrink-0 rounded-full border border-accent/30 object-cover"
                         />
                         <span className="truncate text-xs text-slate-300">{course.instructor.name}</span>
                       </div>
@@ -336,23 +356,31 @@ export default function CourseCatalogPage() {
                       </div>
                     </div>
 
-                    <Link
-                      href={course.id.startsWith("eyoslingua-") || course.id === "ai-prompt-engineering" ? `/library/${course.id}` : `/courses/${course.id}`}
-                      className="block rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 py-3 text-center text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98]"
-                    >
-                      ኮርሱን ይመልከቱ →
-                    </Link>
+                    {comingSoon ? (
+                      <span className="block cursor-not-allowed rounded-xl border border-white/10 py-3 text-center text-xs font-semibold text-slate-400">
+                        በቅርቡ ይገኛል
+                      </span>
+                    ) : (
+                      <Link
+                        href={href}
+                        aria-label={`${course.title} — ኮርሱን ይመልከቱ`}
+                        className={`block rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 py-3 text-center text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition-all hover:from-indigo-500 hover:to-fuchsia-500 active:scale-[0.98] ${FOCUS}`}
+                      >
+                        ኮርሱን ይመልከቱ →
+                      </Link>
+                    )}
                   </div>
-                </article>
+                </Card>
               );
             })}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] py-16 text-center">
+          <div className="rounded-xl3 border border-dashed border-white/15 bg-inset py-16 text-center">
             <p className="text-sm text-slate-300">በዚህ ምድብ ወይም ፍለጋ ኮርስ አልተገኘም</p>
             <button
+              type="button"
               onClick={() => { setSelectedCategory("All"); setSearchQuery(""); }}
-              className="mt-4 text-xs font-bold text-indigo-300 hover:text-white"
+              className={`mt-4 rounded text-xs font-bold text-accent-hover hover:text-white ${FOCUS}`}
             >
               ሁሉንም ኮርሶች አሳይ
             </button>
