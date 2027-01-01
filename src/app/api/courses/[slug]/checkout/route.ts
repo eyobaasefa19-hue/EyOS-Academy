@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../../lib/prisma';
 import { requireUser, authErrorResponse } from '../../../../../lib/auth';
 import { rateLimit } from '../../../../../lib/rate-limit';
-import { CATALOG } from '../../../../../lib/catalog';
+import { getPricedCourseBySlug } from '../../../../../lib/course-price';
 import { initializeTransaction } from '../../../../../lib/chapa';
 import { PAYMENTS_ENABLED } from '../../../../../lib/payments';
 
@@ -26,31 +26,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     return NextResponse.json({ error: 'ብዙ ጥያቄ ልከዋል፤ እባክዎ ቆይተው ይሞክሩ።' }, { status: 429 });
   }
 
-  // ዋጋው ሁልጊዜ ከ server catalog ነው — ከ client አይቀበልም
+  // P0-03: ዋጋው ሁልጊዜ ከDB ነው — ከ client አይቀበልም
   const { slug } = await params;
-  const entry = CATALOG[slug];
-  if (!entry) return NextResponse.json({ error: 'ኮርሱ አልተገኘም' }, { status: 404 });
-  if (entry.price > 0 && !PAYMENTS_ENABLED) {
+  const course = await getPricedCourseBySlug(slug);
+  if (!course) return NextResponse.json({ error: 'ኮርሱ አልተገኘም' }, { status: 404 });
+  if (course.price > 0 && !PAYMENTS_ENABLED) {
     return NextResponse.json({ error: 'ክፍያው ገና አልነቃም፤ በቅርቡ ይገኛል።', code: 'PAYMENTS_DISABLED' }, { status: 503 });
   }
 
   try {
-    const course = await prisma.course.upsert({
-      where: { slug: entry.slug },
-      update: {},
-      create: {
-        slug: entry.slug,
-        title: entry.title,
-        subtitle: entry.subtitle,
-        description: entry.description,
-        category: entry.category,
-        price: entry.price,
-        isPublished: true,
-      },
-    });
-
     // ነፃ ኮርስ: ወዲያውኑ ይመዝገብ
-    if (entry.price <= 0) {
+    if (course.price <= 0) {
       await prisma.enrollment.upsert({
         where: { userId_courseId: { userId: profile.id, courseId: course.id } },
         update: {},
@@ -81,7 +67,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       data: {
         userId: profile.id,
         courseId: course.id,
-        amount: Math.round(entry.price * 100), // ሳንቲም
+        amount: Math.round(course.price * 100), // ሳንቲም
         currency: 'ETB',
         status: 'PENDING',
         txRef,
@@ -92,7 +78,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     let checkoutUrl: string;
     try {
       checkoutUrl = await initializeTransaction({
-        amount: entry.price,
+        amount: course.price,
         currency: 'ETB',
         email: profile.email,
         firstName: profile.fullName || profile.username || 'Student',
@@ -100,7 +86,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
         txRef,
         returnUrl: `${origin}/api/payments/verify?tx_ref=${encodeURIComponent(txRef)}`,
         title: 'EyOS Academy',
-        description: entry.title,
+        description: course.title,
       });
     } catch (initErr) {
       // Chapa ካልጀመረ ክፍያው ወዲያው FAILED — PENDING አይቀርም

@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
 import { verifyTransaction } from '../../../../lib/chapa';
-import { CATALOG } from '../../../../lib/catalog';
+import { priceMatches } from '../../../../lib/price-match';
 
 export const runtime = 'nodejs';
 
 /**
  * Chapa ከከፈለ በኋላ ተጠቃሚውን እዚህ ይመልሰዋል።
  * ደንቦች:
- *  - ዋጋው ሁልጊዜ ከ server catalog ነው (ከ DB ወይም ከ Chapa ምላሽ ብቻ አይደለም)።
+ *  - ዋጋው ሁልጊዜ ከDB ኮርስ ነው (ከ Chapa ምላሽ ብቻ አይደለም)።
  *  - Chapa "success" ካላለ → PENDING ይቀራል (ተጠቃሚው ዳግም ሊሞክር ይችላል)።
  *  - ዋጋ/ገንዘብ ካልተዛመደ → FAILED (ምዝገባ የለም)።
  *  - ሁለት ጥሪዎች ቢመጡ እንኳ enrolment አንድ ጊዜ ብቻ (conditional update + transaction)።
@@ -42,12 +42,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.redirect(courseUrl);
     }
 
-    // ዋጋ = server catalog (ቁጥር ለቁጥር)፤ ገንዘብ = ETB
-    const expected = CATALOG[slug]?.price;
-    const priceOk =
-      expected !== undefined &&
-      payment.amount === Math.round(expected * 100) &&
-      Math.abs(result.amount - expected) < 0.01;
+    // P0-03: ዋጋ = DB (ቁጥር ለቁጥር)፤ ገንዘብ = ETB
+    const expected = payment.course.price;
+    const priceOk = priceMatches(expected, payment.amount, result.amount);
     const currencyOk = result.currency === 'ETB' && payment.currency === 'ETB';
 
     if (!priceOk || !currencyOk) {
