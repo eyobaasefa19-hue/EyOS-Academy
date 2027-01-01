@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
 import { verifyTransaction } from '../../../../lib/chapa';
-import { priceMatches } from '../../../../lib/course-price';
+import { priceMatches } from '../../../../lib/price-match';
 
 export const runtime = 'nodejs';
 

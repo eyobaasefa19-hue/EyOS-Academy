@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { priceMatches } from "../course-price";
+import { priceMatches } from "../price-match";
 
 describe("priceMatches", () => {
   it("ዋጋው ሲመሳሰል true", () => {
@@ -14,7 +14,7 @@ describe("priceMatches", () => {
   it("Chapa መጠን ሲለያይ false", () => {
     expect(priceMatches(999, 99900, 500)).toBe(false);
   });
-  it("ቀድሞ ዋጋው ከተቀየረ (ለምሳሌ 1500→999) false", () => {
+  it("ዋጋው ከተቀየረ (ለምሳሌ 1500→999) false", () => {
     expect(priceMatches(999, 150000, 999)).toBe(false);
   });
 });
