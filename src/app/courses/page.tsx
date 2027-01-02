@@ -187,12 +187,53 @@ const COMING_SOON = ["aviation-logistics-pro"];
 // ትምህርቶቹ በቤተ-መጽሐፍ ገጽ ላይ ያሉ ኮርሶች (ከቀድሞው ደንብ ጋር ተመሳሳይ)
 const OPENS_IN_LIBRARY = (id: string) => id.startsWith("eyoslingua-") || id === "ai-prompt-engineering";
 
+// --- DB ዝርዝር (P0-03) ---
+// DB ምንጭ: ማንነት፣ ርዕስ፣ ዋጋ፣ ምድብ፣ ታትሞ መሆን።
+// ቋሚው ዝርዝር: የእይታ መረጃ ብቻ (ደረጃ፣ አስተማሪ፣ ምስል፣ ቆይታ…)።
+type DbCourse = {
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  category: string | null;
+  price: number;
+  discountPrice: number | null;
+  thumbnail: string | null;
+};
+
+const FALLBACK_INSTRUCTOR: Instructor = { id: "eyos", name: "EyOS Academy", title: "", avatar: "/cover-default.svg" };
+
+/** DB ረድፍ + የቋሚ እይታ መረጃ → የገጹ Course። የቋሚ መረጃ ከሌለ ነባሪ። */
+function mergeCourse(row: DbCourse, statics: Course[]): Course {
+  const s = statics.find((c) => c.id === row.slug);
+  return {
+    id: row.slug,
+    title: row.title,
+    subtitle: row.subtitle ?? s?.subtitle ?? "",
+    description: s?.description ?? "",
+    thumbnail: s?.thumbnail || row.thumbnail || "/cover-default.svg",
+    category: row.category ?? s?.category ?? "",
+    price: row.price,
+    discountPrice: row.discountPrice ?? undefined,
+    rating: s?.rating ?? 0,
+    reviewsCount: s?.reviewsCount ?? 0,
+    studentsCount: s?.studentsCount ?? 0,
+    duration: s?.duration ?? "—",
+    lessonsCount: s?.lessonsCount ?? 0,
+    difficulty: s?.difficulty ?? "All Levels",
+    language: s?.language ?? "Amharic",
+    instructor: s?.instructor ?? FALLBACK_INSTRUCTOR,
+  };
+}
+
 export default function CourseCatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   // የትምህርት ብዛት ከDB (ካልተሳካ የቋሚው ቁጥር ይቀራል)
   const [lessonCounts, setLessonCounts] = useState<Record<string, number>>({});
+  // ዝርዝሩ ከDB: null = እየተጫነ፣ [] ወይም ዝርዝር = ተጠናቀቀ
+  const [dbCourses, setDbCourses] = useState<DbCourse[] | null>(null);
+  const [catalogFailed, setCatalogFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -207,12 +248,34 @@ export default function CourseCatalogPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/catalog/courses")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: { courses: DbCourse[] }) => {
+        if (!cancelled) setDbCourses(Array.isArray(data.courses) ? data.courses : []);
+      })
+      .catch(() => {
+        if (!cancelled) setCatalogFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const toggleBookmark = (id: string) => {
     setBookmarkedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   const q = searchQuery.trim().toLowerCase();
-  const filteredCourses = MOCK_COURSES.filter((course) => {
+  // ዝርዝሩ: DB (ዋናው) ← ቋሚ መረጃ (ማበልፀጊያ)። DB ካልመጣ ቋሚው እንደ መጠባበቂያ።
+  const catalog: Course[] =
+    dbCourses !== null
+      ? dbCourses.map((row) => mergeCourse(row, MOCK_COURSES))
+      : catalogFailed
+        ? MOCK_COURSES
+        : [];
+  const filteredCourses = catalog.filter((course) => {
     const matchesCategory = selectedCategory === "All" || course.category === selectedCategory;
     const matchesSearch = !q || course.title.toLowerCase().includes(q) || course.subtitle.toLowerCase().includes(q);
     return matchesCategory && matchesSearch;
@@ -275,8 +338,13 @@ export default function CourseCatalogPage() {
           })}
         </div>
 
+        {catalogFailed && (
+          <p role="status" className="text-center text-xs text-amber-300">ዝርዝሩ ከአገልጋዩ ማምጣት አልተቻለም፤ ያለፈው ዝርዝር ይታያል።</p>
+        )}
         {/* ─── GRID ─── */}
-        {filteredCourses.length > 0 ? (
+        {dbCourses === null && !catalogFailed ? (
+          <p className="py-16 text-center text-sm text-slate-400" role="status">ኮርሶቹ በመጫን ላይ…</p>
+        ) : filteredCourses.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {filteredCourses.map((course) => {
               const isBookmarked = bookmarkedIds.includes(course.id);
