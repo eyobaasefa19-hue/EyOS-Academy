@@ -1,10 +1,13 @@
-import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "../../../lib/prisma";
 import { requireAdminPage } from "../../../lib/auth";
 import RoleButton from "./RoleButton";
 import { LESSON_PACKS, type LessonItem } from "../../../lib/lesson-packs";
-
+import { Card } from "../../../components/ui/Card";
+import { Badge } from "../../../components/ui/Badge";
+import { PageHeader } from "../../../components/ui/PageHeader";
+import { Shield, Users as UsersIcon, BookOpen, ScrollText } from "lucide-react";
+import Link from "next/link";
 
 /** P2-02: የ Eyob Lingua ትምህርቶችን ወደ Lesson ሠንጠረዥ አስገባ (idempotent)። Admin ብቻ። */
 async function seedLessons() {
@@ -47,30 +50,6 @@ async function seedLessons() {
   revalidatePath("/admin/users");
 }
 
-/** P4-03: ሚና መቀየር (ADMIN / STUDENT)። ራስን ከAdmin ማውረድ አይፈቀድም። */
-async function setRole(formData: FormData) {
-  "use server";
-  const me = await requireAdminPage();
-  const id = String(formData.get("id") ?? "");
-  const role = String(formData.get("role") ?? "");
-  if (!id || (role !== "STUDENT" && role !== "ADMIN")) return;
-  if (id === me.id && role !== "ADMIN") return;
-  const before = await prisma.userProfile.findUnique({ where: { id }, select: { role: true } });
-  await prisma.$transaction([
-    prisma.userProfile.update({ where: { id }, data: { role } }),
-    prisma.adminAuditLog.create({
-      data: {
-        id: randomUUID(),
-        actorId: me.id,
-        action: "SET_ROLE",
-        targetId: id,
-        before: before?.role ?? null,
-        after: role,
-      },
-    }),
-  ]);
-  revalidatePath("/admin/users");
-}
 
 export default async function AdminUsersPage() {
   const me = await requireAdminPage();
@@ -80,42 +59,80 @@ export default async function AdminUsersPage() {
     select: { id: true, email: true, fullName: true, role: true, createdAt: true },
   });
 
+  const admins = users.filter((u) => u.role === "ADMIN").length;
+
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8 space-y-6 text-slate-200">
-      <header className="space-y-1">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-400">Admin</p>
-        <h1 className="text-2xl font-black text-white">ተጠቃሚዎችና ሚናዎች</h1>
-      <a
-        href="/admin/audit"
-        className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/[0.08]"
-      >
-        📜 የኦዲት መዝገብ ይመልከቱ →
-      </a>
-        <p className="text-sm text-slate-400">ለመጨረሻዎቹ 100 ተጠቃሚዎች። ራስዎን ከAdmin ማውረድ አይቻልም።</p>
-        <form action={seedLessons} className="pt-3">
-          <button className="text-xs font-bold px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
-            📚 83 የ«Everyday English» ትምህርቶችን ወደ DB አስገባ
+    <main className="relative mx-auto max-w-4xl space-y-8 overflow-hidden px-4 pb-24 pt-24 text-slate-200 sm:px-6">
+      <div className="pointer-events-none absolute -top-40 -left-40 h-[26rem] w-[26rem] rounded-full bg-indigo-600/15 blur-[120px]" />
+
+      <PageHeader
+        eyebrow="Admin"
+        title="ተጠቃሚዎችና ሚናዎች"
+        description="ለመጨረሻዎቹ 100 ተጠቃሚዎች። ራስዎን ከAdmin ማውረድ አይቻልም።"
+        actions={
+          <Link
+            href="/admin/audit"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-xs font-bold text-slate-200 transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            <ScrollText className="h-4 w-4" aria-hidden="true" /> የኦዲት መዝገብ
+          </Link>
+        }
+      />
+
+      {/* ─── ስታቲስቲክስ ─── */}
+      <section aria-label="ማጠቃለያ" className="grid grid-cols-2 gap-3 sm:gap-4">
+        <Card padding="sm" className="flex items-center gap-3 p-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft" aria-hidden="true">
+            <UsersIcon className="h-5 w-5 text-indigo-300" />
+          </span>
+          <div>
+            <p className="text-[11px] text-slate-400">ተጠቃሚዎች</p>
+            <p className="text-lg font-black tabular-nums text-white">{users.length}</p>
+          </div>
+        </Card>
+        <Card padding="sm" className="flex items-center gap-3 p-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-danger-soft" aria-hidden="true">
+            <Shield className="h-5 w-5 text-rose-300" />
+          </span>
+          <div>
+            <p className="text-[11px] text-slate-400">አድሚኖች</p>
+            <p className="text-lg font-black tabular-nums text-white">{admins}</p>
+          </div>
+        </Card>
+      </section>
+
+      {/* ─── የትምህርት ዳታ መጫኛ ─── */}
+      <Card padding="md" className="flex flex-col gap-4 rounded-2xl bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-soft" aria-hidden="true">
+            <BookOpen className="h-4 w-4 text-emerald-300" />
+          </span>
+          <p className="text-xs leading-relaxed text-slate-400">
+            የ«Everyday English» ትምህርቶችን ወደ ዳታቤዙ ያስገባል። ድጋሚ ቢጫኑ ምንም ነገር አይባዛም።
+          </p>
+        </div>
+        <form action={seedLessons}>
+          <button
+            type="submit"
+            className="rounded-xl bg-success px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            📚 83 ትምህርቶችን ወደ DB አስገባ
           </button>
         </form>
-      </header>
+      </Card>
 
-      <div className="bg-[#0c1322] border border-white/10 rounded-2xl overflow-hidden">
-        <ul className="divide-y divide-white/5">
+      {/* ─── ዝርዝር ─── */}
+      <Card padding="none" className="overflow-hidden rounded-2xl bg-white/[0.03]">
+        <ul className="divide-y divide-white/5" aria-label="ተጠቃሚዎች">
           {users.map((u) => (
             <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
-                <p className="text-sm font-bold text-white truncate">{u.fullName || u.email}</p>
-                <p className="text-xs text-slate-400 truncate">{u.email}</p>
+                <p className="truncate text-sm font-bold text-white">{u.fullName || u.email}</p>
+                <p className="truncate text-xs text-slate-400">{u.email}</p>
               </div>
               <div className="flex items-center gap-2">
-                <span
-                  className={`text-[10px] font-bold px-2 py-1 rounded-full ${
-                    u.role === "ADMIN" ? "bg-rose-500/15 text-rose-300" : "bg-slate-500/15 text-slate-300"
-                  }`}
-                >
-                  {u.role}
-                </span>
-              {u.id === me.id ? (
+                <Badge tone={u.role === "ADMIN" ? "danger" : "neutral"}>{u.role}</Badge>
+                {u.id === me.id ? (
                   <span className="text-xs text-slate-400">(እርስዎ)</span>
                 ) : (
                   <RoleButton
@@ -128,7 +145,10 @@ export default async function AdminUsersPage() {
             </li>
           ))}
         </ul>
-      </div>
+        {users.length === 0 && (
+          <p className="p-8 text-center text-sm text-slate-400">ገና ምንም ተጠቃሚ የለም</p>
+        )}
+      </Card>
     </main>
   );
 }
